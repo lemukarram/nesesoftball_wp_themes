@@ -1,0 +1,176 @@
+<?php
+///** Sets up the WordPress Environment. */
+require_once( dirname(__FILE__) . '/../../../wp-load.php' );
+
+$headers = "";
+
+if ( isset ($_GET['tx']) ) {
+	// read the post from PayPal system and add 'cmd'
+	$req = 'cmd=_notify-synch';
+
+	$tx_token = $_GET['tx'];
+	$auth_token = "ZRIiFSrn1g2isVTVwD3SCgv_374lEje7XVSjZbA9_I5sAag8IMbt8vsQaMy";
+	$req .= "&tx=$tx_token&at=$auth_token";
+
+	// post back to PayPal system to validate
+	$header .= "POST /cgi-bin/webscr HTTP/1.0\r\n";
+	$header .= "Content-Type: application/x-www-form-urlencoded\r\n";
+	$header .= "Content-Length: " . strlen($req) . "\r\n\r\n";
+	$fp = fsockopen ('www.paypal.com', 80, $errno, $errstr, 30);
+
+	if (!$fp) {
+		// HTTP ERROR
+	} else {
+		fputs ($fp, $header . $req);
+		// read the body data
+		$res = '';
+		$headerdone = false;
+		while (!feof($fp)) {
+			$line = fgets ($fp, 1024);
+			if (strcmp($line, "\r\n") == 0) {
+				// read the header
+				$headerdone = true;
+			}
+			else if ($headerdone)
+			{
+				// header has been read. now read the contents
+				$res .= $line;
+			}
+		}
+
+		// parse the data
+		$lines = explode("\n", $res);
+		$keyarray = array();
+		if (strcmp ($lines[0], "SUCCESS") == 0) {
+			for ($i=1; $i<count($lines);$i++){
+				list($key,$val) = explode("=", $lines[$i]);
+				$keyarray[urldecode($key)] = urldecode($val);
+			}
+			// check the payment_status is Completed
+			// check that txn_id has not been previously processed
+			// check that receiver_email is your Primary PayPal email
+			// check that payment_amount/payment_currency are correct
+			// process payment
+			$status = $keyarray['payment_status'];
+			$txid = $keyarray['txn_id'];
+			$myemail = $keyarray['receiver_email'];
+			$firstname = $keyarray['first_name'];
+			$lastname = $keyarray['last_name'];
+			$itemname = $keyarray['item_name'];
+			$amount = $keyarray['payment_gross'];
+			
+			$message = 	"Payment info received from PayPal:\r\n".
+						"payment_status:\t".$status."\r\n".
+						"txn_id:\t".$txid."\r\n".
+						"receiver_email:\t".$myemail."\r\n".
+						"first_name:\t".$firstname."\r\n".
+						"last_name:\t".$lastname."\r\n".
+						"item_name:\t".$itemname."\r\n".
+						"payment_gross:\t".$amount."\r\n";
+			
+			$file = WP_CONTENT_DIR."/ipn.txt";
+			file_put_contents($file, $message, FILE_APPEND);
+
+			$sent = wp_mail("etworek@cox.net", "NSS Payment Success ****", $message, $headers);		
+		
+		} else if (strcmp ($lines[0], "FAIL") == 0) {
+			$message = 	"Payment info recieved from PayPal:\r\n".$res;
+
+			$file = WP_CONTENT_DIR."/ipn.txt";
+			file_put_contents($file, $message, FILE_APPEND);
+
+			$sent = wp_mail("etworek@cox.net", "NSS Payment Failure ****", $message, $headers);
+		}
+	}
+	fclose ($fp);
+	
+} else if ( isset ($_REQUEST['txn_id']) ) {
+	// check the payment_status is Completed
+	// check that txn_id has not been previously processed
+	// check that receiver_email is your Primary PayPal email
+	// check that payment_amount/payment_currency are correct
+	// process payment
+	$status = $_REQUEST['payment_status'];
+	$txid = $_REQUEST['txn_id'];
+	$myemail = $_REQUEST['receiver_email'];
+	$firstname = $_REQUEST['first_name'];
+	$lastname = $_REQUEST['last_name'];
+	$itemname = $_REQUEST['item_name'];
+	$amount = $_REQUEST['mc_gross'];
+
+	$file = WP_CONTENT_DIR."/ipn.txt";
+	$rqstid = rand(1000, 9999);
+	$ts = date("d/m/y : H:i:s", time());
+
+	$lock = ABSPATH."locks/".$txid.".lock";
+	if (file_exists($lock)){
+	    file_put_contents($file, $lock." exists! \r\n", FILE_APPEND);
+	    // lock file exists, must be processing this txn already, so get out
+	    return;
+	} else {
+	    file_put_contents($lock, $txid);
+	    // creates the lock file, deleted by unlink() below when we are done
+	}
+
+	$message = 	"=================".$ts." (".$rqstid.")================= \r\n";
+	file_put_contents($file, $message, FILE_APPEND);
+	$message = "[".$rqstid."] ";
+	if (is_new_txn($txid)){
+		$return_same_team = ( $amount < "80.00" );
+		if ( $status != "Refunded" && strpos($itemname, 'Registration') > 0 ) {
+			$pid = add_registration($firstname, $lastname, "2017F", $txid, $return_same_team, $rqstid );
+		} else {
+			$pid = "n/a";
+		}
+		$message .= "(player_id=".$pid.")\r\n".
+					"Payment info received from PayPal (via IPN):\r\n";
+
+	} else {
+		// this txn has already been processed
+		$pid = get_pid($txid);
+		$message .= "(player_id=".$pid.")\r\n".
+					"*** Redundant *** Payment info received from PayPal (via IPN):\r\n";
+	}
+	
+	$message .= "payment_status:\t".$status."\r\n".
+				"txn_id:\t".$txid."\r\n".
+				"receiver_email:\t".$myemail."\r\n".
+				"first_name:\t".$firstname."\r\n".
+				"last_name:\t".$lastname."\r\n".
+				"item_name:\t".$itemname."\r\n".
+				"payment_gross:\t".$amount."\r\n";
+		
+	file_put_contents($file, $message, FILE_APPEND);
+	
+	foreach($_REQUEST as $key => $value){
+		$message .= "\t".$key."\t".$value."\r\n";
+	}
+	
+	$sent = wp_mail("etworek@cox.net", "NSS Payment Success", $message, $headers);
+
+	unlink($lock);
+	
+} else {
+	$ts = date("d/m/y : H:i:s", time());
+	
+	$message = 	"=================".$ts."================= \r\n".
+				"Spurious request received\r\n";
+	
+	$file = WP_CONTENT_DIR."/ipn.txt";
+	file_put_contents($file, $message, FILE_APPEND);
+	file_put_contents($file, "REQUEST Parameters:", FILE_APPEND);
+	file_put_contents($file, var_export($_REQUEST,true), FILE_APPEND);
+
+	$sent = wp_mail("etworek@cox.net", "NSS Payment test", $message, $headers);
+	
+	if (is_bool($sent)){
+		if ($sent) {
+			?><html><body><h2>Email result: true</h2></body></html><?php
+		} else {
+			?><html><body><h2>Email result: false</h2></body></html><?php
+		}
+	} else {
+		?><html><body><h2>Email result: <?php echo $file?></h2></body></html><?php
+	}
+}
+?>

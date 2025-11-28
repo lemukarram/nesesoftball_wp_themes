@@ -1,0 +1,411 @@
+.team-style1 {
+  position: relative;
+
+  .team-img {
+    max-width: 223px;
+    border-radius: 20px;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -80px);
+  }
+
+  .team-content {
+    padding: 218px 30px 24px 30px;
+    margin-top: 80px;
+    background-color: $secondary-color;
+    border-radius: 20px;
+    // padding: 30px;
+    transition: all 0.5s ease;
+  }
+
+  &:hover {
+    .team-img {
+      img {
+        transform: scale(1.1);
+      }
+    }
+
+    .team-content {
+      background-color: $theme-color;
+    }
+  }
+}
+
+.team-img {
+  overflow: hidden;
+  width: 100%;
+  transition: all 0.5s ease;
+
+  a {
+    display: block;
+  }
+
+  img {
+    width: 100%;
+    transition: all 0.5s ease;
+  }
+}
+
+.team-title {
+  font-size: 24px;
+  line-height: 140%;
+  margin-bottom: 5px;
+
+  a {
+    color: $white-color;
+
+    &:hover {
+      color: $theme-color2;
+    }
+  }
+}
+
+.team-desi {
+  color: $white-color;
+}
+
+.social-style1 {
+  display: inline-flex;
+  align-items: center;
+  background-color: transparent;
+  border-radius: 30px;
+  transition: all 0.4s ease;
+  overflow: hidden;
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  transition: all 0.5s ease;
+  z-index: 1;
+  span {
+    display: block;
+    width: 40px;
+    height: 40px;
+    line-height: 40px;
+    text-align: center;
+    background-color: $theme-color;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.5s ease;
+
+    i {
+      color: $theme-color2;
+      transition: all 0.5s ease;
+    }
+
+    &:hover {
+      i {
+        color: $theme-color;
+      }
+
+      // .sub-list {
+      //   visibility: visible;
+      //   opacity: 1;
+      // }
+    }
+  }
+
+  .sub-list {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 15px;
+    height: 40px;
+    transform: translateX(-100%);
+    transition: all 0.5s ease;
+    opacity: 0;
+    visibility: hidden;
+    z-index: -1;
+    a {
+      font-size: 14px;
+      color: $body-color;
+      display: inline-block;
+
+      &:not(:last-child) {
+        margin-right: 8px;
+      }
+
+      &:hover {
+        color: $theme-color2;
+      }
+    }
+  }
+
+  &.active {
+    background-color: $theme-color;
+
+    span {
+      background-color: $theme-color2;
+
+      i {
+        color: $theme-color;
+      }
+    }
+
+    .sub-list {
+      visibility: visible;
+      opacity: 1;
+      transform: translateX(0%);
+    }
+  }
+
+  &:hover {
+    span {
+      background-color: $theme-color2;
+
+      i {
+        color: $theme-color;
+      }
+    }
+
+  }
+
+}
+
+.team-style2 {
+  position: relative;
+  background-color: $body-color;
+  border-radius: 20px;
+  overflow: hidden;
+  transition: all 0.5s ease;
+
+  .team-title {
+    a {
+      color: $title-color;
+    }
+  }
+
+  .team-desi {
+    color: $text-color;
+    transition: all 0.5s ease;
+  }
+
+  .team-content {
+    text-align: center;
+    padding: 30px;
+    border-radius: 0;
+    transition: all 0.5s ease;
+  }
+
+  .social-links {
+    margin: 16px 0 0;
+  }
+
+  &:hover {
+    background-color: $secondary-color;
+
+    .team-img {
+      img {
+        transform: scale(1.1);
+      }
+    }
+
+    .social-links a {
+      background-color: $theme-color;
+
+      &:hover {
+        color: $theme-color;
+        background-color: $theme-color2;
+      }
+    }
+
+    .team-title {
+      a {
+        color: $white-color;
+
+        &:hover {
+          color: $theme-color2;
+        }
+      }
+    }
+
+    .team-desi {
+      color: $white-color;
+    }
+  }
+}
+
+.team-layout2 {
+  .slick-arrow {
+    background-color: $body-color;
+    border-color: $body-color;
+    color: $theme-color;
+
+    &:hover {
+      color: $white-color;
+      background-color: $secondary-color;
+      border-color: $secondary-color;
+    }
+  }
+}
+
+.team-details {
+  .team-img {
+    position: relative;
+    overflow: initial;
+
+    img {
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .text-box {
+      width: 240px;
+      height: 240px;
+      justify-content: center;
+      border-radius: 20px;
+      position: absolute;
+      bottom: 30px;
+      right: -30px;
+    }
+
+    .text-box__title {
+      font-size: 24px;
+      color: $theme-color2;
+      line-height: 140%;
+    }
+
+    .text-box__number {
+      font-size: 64px;
+    }
+  }
+
+  .team-title {
+    font-size: 40px;
+    color: $secondary-color;
+  }
+
+  .team-degi {
+    font-size: 20px;
+    font-weight: 700;
+    color: $text-color;
+  }
+
+  .tdetails-title {
+    font-size: 24px;
+    line-height: 140%;
+    margin-bottom: 20px;
+  }
+
+  .tdetails-span {
+    font-size: 16px;
+    color: $text-color;
+  }
+
+  .title-area {
+    margin-bottom: 20px;
+  }
+
+  .contact-style1 {
+    ul {
+      li {
+        display: inline-flex;
+        align-items: center;
+        margin-bottom: 10px;
+        padding-left: 0px;
+
+        i {
+          width: 40px;
+          height: 40px;
+          line-height: 40px;
+          background-color: $secondary-color;
+          border-radius: 50%;
+          color: $theme-color2;
+          text-align: center;
+          position: relative;
+          top: 0;
+          margin-right: 10px;
+          transition: all 0.5s ease;
+        }
+
+        a {
+          color: $text-color;
+          text-transform: lowercase;
+          transition: all 0.5s ease;
+        }
+
+        &:hover {
+          i {
+            color: $white-color;
+            background-color: $theme-color;
+          }
+
+          a {
+            color: $theme-color;
+          }
+        }
+      }
+    }
+  }
+
+  .team-content {
+    padding-left: 60px;
+  }
+
+  .contact-style1 {
+    font-size: 18px;
+  }
+}
+
+
+.progress-box {
+  &:not(:last-child) {
+    margin: 0 0 25px 0;
+  }
+
+  &__number,
+  &__title {
+    font-size: 16px;
+    line-height: 1;
+    font-family: var(--title-font);
+    display: inline-block;
+    margin: 0 0 17px 0;
+  }
+
+  &__title {
+    color: $text-color;
+    font-weight: 600;
+  }
+
+  &__number {
+    float: right;
+    margin: 5px 0 0 0;
+    font-weight: 500;
+    font-family: $body-font;
+  }
+
+  &__progress {
+    height: 20px;
+    padding: 5px;
+    border-radius: 8px;
+    background-color: $secondary-color;
+  }
+
+  &__bar {
+    height: 100%;
+    background-color: $theme-color2;
+    box-shadow: 0px 10px 31px rgba(169, 177, 193, 0.17);
+    border-radius: 5px;
+  }
+}
+
+
+@include lg {
+  .team-details {
+    .team-content {
+      padding-left: 0;
+    }
+
+    .team-img .text-box {
+      bottom: 0;
+      right: 0;
+    }
+  }
+}
+
+@include xs {
+  .team-details {
+    .team-img .text-box {
+      display: none;
+    }
+  }
+}

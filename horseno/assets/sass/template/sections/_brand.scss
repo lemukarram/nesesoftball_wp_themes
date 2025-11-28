@@ -1,0 +1,29 @@
+
+.brand-style1{
+  .brand-item{
+    text-align: center;
+    background-color: $white-color;
+    padding: 30px 60px;
+    border-radius: 20px;
+    border: 1px solid transparent;
+    transition: all 0.5s ease;
+    img{
+      transition: all 0.5s ease;
+    }
+    &:hover{
+      border-color: $secondary-color;
+      img{
+        filter: brightness(0) saturate(100%) invert(49%) sepia(29%) saturate(452%) hue-rotate(60deg) brightness(93%) contrast(150%);
+      }
+    }
+  }
+}
+.brand-layout1{
+  .title-area{
+    .sec-subtitle{
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 0;
+    }
+  }
+}

@@ -1,0 +1,21 @@
+.appointment-layout1{
+    margin-bottom: 118px;
+}
+.testimonial-layout2{
+    .testi-style1{
+        background-color: $white-color;
+    }
+}
+
+@include lg {
+    .appointment-layout1{
+        padding-bottom: 120px;
+        margin-bottom: 0;
+    }
+}
+@include md {
+    .appointment-layout1{
+        padding-bottom: 80px;
+        margin-bottom: 0;
+    }
+}

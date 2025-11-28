@@ -1,0 +1,14 @@
+{
+  "apiVersion": 2,
+  "name": "custom/simple-heading",
+  "title": "Simple Heading",
+  "category": "text",
+  "icon": "heading",
+  "description": "A test block that displays a single text field inside an H2 tag.",
+  "keywords": ["heading", "text", "simple"],
+  "textdomain": "simple-heading",
+  "supports": {
+    "html": false
+  },
+  "render": "file:./simple-heading-template.php"
+}

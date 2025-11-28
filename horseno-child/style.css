@@ -1,0 +1,18 @@
+/*
+Theme Name: Horseno Child
+Author: Vecurosoft
+Description: Horseno – Horseno Riding Club WordPress Child Theme
+Version: 1.0
+Template: horseno
+Text Domain: horseno-child
+Tested up to: 6.6
+Requires PHP: 7.4
+License: GNU General Public License v2 or later 
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+*/
+
+
+.sp_event-template{
+	max-width: 90%;
+	margin: auto;
+}

@@ -1,0 +1,262 @@
+.social-style1 {
+  &.style3 {
+    display: flex;
+    align-items: center;
+    padding-top: 24px;
+
+    .title {
+      font-size: 30px;
+      font-family: var(--title-font);
+      color: var(--title-color);
+      font-weight: 700;
+      margin-right: 20px;
+
+      @include respond-below(md) {
+        font-size: 18px;
+      }
+    }
+
+    a {
+      background-color: var(--smoke-color);
+      color: var(--title-color);
+      border-color: var(--smoke-color);
+
+      &:hover {
+        background-color: var(--theme-color);
+        color: var(--white-color);
+      }
+    }
+  }
+}
+
+.contact-layout2 {
+  .contact-img {
+    img {
+      border-radius: 20px 48% 20px 20px;
+    }
+  }
+
+  .form-style1 {
+    transform: unset;
+    padding: 60px;
+    position: relative;
+    overflow: hidden;
+
+    .form-group {
+      i {
+        color: $text-color;
+      }
+    }
+
+    textarea,
+    input {
+      border-radius: 6px;
+      color: $text-color;
+      background-color: $body-color;
+      border: 1px solid $theme-color;
+
+      &::placeholder {
+        color: $text-color;
+      }
+    }
+
+    textarea {
+      padding-top: 0;
+    }
+
+    .nice-select {
+      min-width: auto;
+      font-size: 14px;
+      font-family: $body-font;
+      background-color: $body-color;
+      color: $text-color;
+      border: 1px solid $text-color;
+
+      .current {
+        font-weight: 400;
+      }
+
+      &::after {
+        border-color: $text-color;
+      }
+
+      .list {
+        background-color: $white-color;
+        margin-bottom: 0;
+
+        .selected.focus {
+          color: $white-color;
+        }
+
+        li {
+
+          &:hover {
+            color: $white-color;
+          }
+        }
+      }
+    }
+
+    select {
+      font-size: 14px;
+      font-weight: 400;
+    }
+
+    .vs-btn {
+      color: $theme-color2;
+      background-color: $theme-color;
+      margin-top: 10px;
+
+      &::before,
+      &::after {
+        background-color: $theme-color2;
+      }
+
+      &:hover {
+        color: $theme-color;
+        background-color: $theme-color2;
+
+      }
+    }
+
+    .shape-mockup {
+      img {
+        opacity: 0.5;
+      }
+    }
+  }
+}
+
+.map-layout1 {
+  position: relative;
+  .contact-media {
+    padding: 55px 60px 50px;
+    background-color: var(--vs-secondary-color);
+    border-radius: 20px;
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    width: 100%;
+    border-bottom: 5px solid $theme-color2;
+  }
+
+  .contact-title {
+    color: $white-color;
+    font-size: 40px;
+    font-weight: 700;
+    margin-bottom: 60px;
+  }
+
+  .title-shep {
+
+    &::after,
+    &::before {
+      background-color: $theme-color2;
+    }
+  }
+
+  .contact-shep {
+    position: absolute;
+    top: 0;
+    transform: translateX(-99px);
+  }
+
+  .media-icon {
+    width: 80px;
+    height: 80px;
+    line-height: 80px;
+    text-align: center;
+    border-radius: 6px;
+    background-color: $theme-color;
+    margin-right: 20px;
+    transition: all 0.5s ease;
+
+    &:hover {
+      background-color: #17271f;
+    }
+
+    img {
+      max-width: 40px;
+    }
+  }
+
+  .media-info {
+    margin-bottom: 0;
+    font-family: $title-font;
+    color: #F3ECDC;
+    a {
+      color: $body-color;
+
+      &:hover {
+        color: $theme-color2;
+      }
+    }
+  }
+
+  .media-style1 {
+    display: inline-flex;
+    align-items: center;
+
+    &:not(:last-child) {
+      margin-bottom: 30px;
+    }
+
+    .media-title {
+      font-size: 24px;
+      color: $white-color;
+      line-height: 140%;
+      margin-bottom: 6px;
+    }
+  }
+}
+
+@include md {
+  .contact-layout2 {
+    .contact-img img {
+      width: 100%;
+    }
+
+    .title-area {
+      text-align: center;
+    }
+  }
+  .map-layout1 .contact-title {
+      font-size: 30px;
+  }
+}
+
+@include sm {
+  .map-layout1 {
+    margin-top: 0;
+
+    .contact-media {
+      position: relative;
+      transform: unset;
+      border-radius: 0;
+      padding: 60px 20px 20px;
+      height: unset;
+      margin-bottom: 50px;
+      border-radius: 20px;
+    }
+
+    .media-style1 {
+      flex-direction: column;
+      gap: 30px;
+      align-items: start;
+
+    }
+
+    .media-icon {
+      margin-right: 0;
+    }
+  }
+}
+
+@include xs {
+  .contact-layout2 {
+    .form-style1 {
+      transform: unset;
+      padding: 60px 20px;
+    }
+  }
+}

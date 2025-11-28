@@ -1,0 +1,15 @@
+{
+  "apiVersion": 2,
+  "name": "custom/sports-teams",
+  "title": "Sports Teams",
+  "category": "design",
+  "icon": "groups",
+  "description": "Display multiple sports teams with image, name, and description in a responsive Bootstrap grid.",
+  "keywords": ["sports", "team", "card", "bootstrap"],
+  "textdomain": "sports-teams",
+  "supports": {
+    "html": false
+  },
+  "style": "custom-sports-teams-style",
+  "render": "file:./sports-team-template.php"
+}

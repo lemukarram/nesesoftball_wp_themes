@@ -1,0 +1,143 @@
+.accordion-style1 {
+  .accordion-item {
+    margin: 0 0 20px 0;
+    background-color: $body-color;
+    border-radius: 30px;
+    .accordion-header {
+      margin-bottom: 0;
+      border-radius: 30px;
+      overflow: hidden;
+    }
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .accordion-button {
+    border: none;
+    padding: 0 5px 0 30px;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: var(--title-font);
+    color: var(--theme-color);
+    text-align: left;
+    gap: 10px;
+    height: 60px;
+    &:not(.collapsed) {
+      color: $white-color;
+      background-color: $secondary-color !important;
+      &:after {
+        transform: rotate(0);
+        content: "\f068";
+        background-color: var(--theme-color2);
+        color: $title-color;
+      }
+    }
+    &.collapsed {
+      color: var(--title-color);
+    }
+
+    &:after {
+      content: "\f067";
+      font-family: var(--icon-font);
+      font-weight: 400;
+      border: none;
+      width: 50px;
+      height: 50px;
+      background-image: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: $secondary-color;
+      color: $theme-color2;
+      font-size: 20px;
+      border-radius: 50%;
+      @include smooth-transition;
+    }
+
+    &:focus {
+      box-shadow: none;
+    }
+  }
+
+  .accordion-body {
+    padding: 20px 60px 23px 30px;
+    font-size: 14px;
+    p {
+      color: $text-color;
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+}
+
+@include hd {
+  .faq-shape1 {
+    max-width: 60%;
+  }
+
+  .faq-shape2 {
+    max-width: 49%;
+  }
+}
+
+@include xl {
+  .faq-wrap1 {
+    padding-top: var(--section-space, 120px);
+    padding-bottom: calc(var(--section-space, 120px) - 30px);
+  }
+
+  .faq-shape2 {
+    max-height: initial;
+    bottom: 0;
+    display: none;
+  }
+
+  .faq-shape1 {
+    max-width: 70%;
+    top: 0;
+  }
+}
+
+@include ml {
+  .faq-wrap1 {
+    padding-top: var(--section-space, 120px);
+  }
+
+  .faq-shape2 {
+    max-height: initial;
+    bottom: 0;
+    display: none;
+  }
+
+  .faq-shape1 {
+    max-width: 70%;
+    top: 0;
+  }
+
+  .accordion-style1 {
+    .accordion-button {
+      font-size: 18px;
+    }
+
+    .accordion-body {
+      font-size: 14px;
+    }
+  }
+}
+
+@include md {
+  .faq-wrap1 {
+    padding-top: var(--section-space-mobile, 80px);
+    padding-bottom: calc(var(--section-space-mobile, 80px) - 30px);
+  }
+
+  .faq-shape1 {
+    max-width: 100%;
+  }
+}
+
+@include sm {
+ 
+}

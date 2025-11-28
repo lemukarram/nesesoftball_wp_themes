@@ -1,0 +1,452 @@
+// default header 
+.e-con {
+    --container-default-padding-top: 0px;
+    --container-default-padding-right: 0px;
+    --container-default-padding-bottom: 0px;
+    --container-default-padding-left: 0px;
+}
+
+.e-font-icon-svg {
+    width: 1em;
+    height: 1em;
+    color: currentColor;
+    fill: currentColor;
+}
+
+.vs-list-unstyle {
+    list-style: none;
+    padding-left: 0;
+    margin-left: 0;
+}
+
+.w-img img {
+    width: 100%;
+}
+
+.elementor-widget-horseno-megamenu-item {
+    width: 100%;
+}
+
+.main-menu ul.mega-menu {
+    width: var(--main-container);
+
+}
+
+@media (max-width: 1200px) {
+    .main-menu ul.mega-menu {
+        width: max-content;
+    }
+}
+
+.vs-mega-menu {
+    span {
+        display: block;
+        padding: 0;
+        padding-bottom: 15px;
+        margin-bottom: 10px;
+        text-transform: capitalize;
+        letter-spacing: 1px;
+        font-weight: 700;
+        color: var(--title-color);
+        border-color: var(--theme-color);
+        position: relative;
+
+        &:after,
+        &:before {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 15px;
+            height: 1px;
+            background-color: var(--theme-color);
+        }
+
+        &:after {
+            width: calc(100% - 20px);
+            left: 20px;
+        }
+
+        @include respond-below(sm) {
+            margin-bottom: 0;
+            padding-top: 15px;
+        }
+    }
+}
+
+.header-default {
+    &__inner {
+        flex-wrap: wrap;
+    }
+
+    .header-logo {
+        padding: 0;
+
+        h2 {
+            padding-top: 21px;
+            padding-bottom: 20px;
+        }
+    }
+
+}
+
+// default-mobile-logo
+
+.default-mobile-logo {
+    .mobile-logo h2 a {
+        color: #fff;
+    }
+}
+
+
+// default breadcrumb
+body.home .breadcumb-wrapper,
+.vs-breadcumb-wrapper-unittest {
+    padding-top: 120px;
+
+    .breadcumb-title {
+        margin-bottom: 0;
+        padding-bottom: 120px;
+    }
+}
+
+// Default footer
+
+.vs-default-copyright {
+    background-color: var(--theme-color);
+}
+
+// menu update 
+
+.main-menu>ul>li>a,
+.menu-style2>ul>li>a {
+    text-transform: capitalize;
+}
+
+.blog-style1:hover .blog-meta i {
+    color: var(--body-color);
+
+}
+
+.vs-blog-comment-meta i {
+    transition: .3s;
+    color: var(--theme-color);
+}
+
+.vs-blog-comment-meta:hover i {
+    color: var(--theme-color2) !important;
+}
+
+.blog-style1:not(.has-thumb) .blog-content {
+    border-top: 1px solid var(--vs-secondary-color);
+    border-radius: 20px;
+}
+
+.blog-content {
+    border-top: 0;
+    border-radius: 0 0 20px 20px;
+}
+
+.vs-blog {
+    border-radius: 0;
+}
+
+.vs-blog-list {
+    position: relative;
+}
+
+.vs-blog-list.tag-sticky-2::before,
+.vs-blog-list.sticky::before {
+    position: absolute;
+    content: "Featured";
+    right: 0;
+    top: 0;
+    font-size: 18px;
+    color: var(--white-color);
+    background-color: var(--vs-secondary-color);
+    font-family: var(--title-font);
+    opacity: 1;
+    text-transform: capitalize;
+    padding: 10px 23px;
+    font-weight: 400;
+}
+
+
+.wc-block-components-country-input .nice-select::after {
+    display: none;
+}
+
+// sidebar unit test
+.widget_nav_menu ul.menu,
+.widget_meta ul,
+.widget_archive ul,
+.widget_pages ul,
+.widget_recent_entries ul,
+.widget_categories ul,
+.widget_recent_comments ul,
+.widget_rss ul,
+.wp-block-page-list,
+.wp-block-categories,
+.wp-block-archives-list {
+    margin-bottom: 0;
+    list-style: none;
+    padding-left: 0;
+
+    ul {
+        list-style: none;
+        margin-top: 10px;
+    }
+
+    li {
+        position: relative;
+
+        ul {
+            padding-left: 10px;
+        }
+
+        &+li {
+            margin-top: 10px;
+        }
+
+        span {
+            position: absolute;
+            right: 0;
+
+            &.rss-date,
+            &.comment-author-link {
+                position: relative;
+            }
+        }
+    }
+}
+
+.sidebar-area {
+    table {
+        margin-bottom: 0;
+    }
+
+    .wp-block-latest-comments__comment-excerpt p {
+        margin-bottom: 0;
+    }
+
+    .rssSummary,
+    .wp-block-latest-posts__post-excerpt,
+    .wp-block-rss__item-excerpt {
+        font-size: 14px;
+    }
+}
+
+.wp-block-rss__item+.wp-block-rss__item {
+    margin-top: 20px;
+}
+
+.wp-block-search.wp-block-search__icon-button {
+    input {
+        max-width: calc(100% - 70px);
+    }
+
+    button {
+        width: 70px;
+    }
+}
+
+.wp-block-search.wp-block-search__no-button {
+    input {
+        max-width: 100%;
+    }
+}
+
+.error404 .sec-title>span {
+    color: var(--theme-color);
+}
+
+.about-list li {
+    font-weight: 500;
+}
+
+.about-list .icon {
+    top: 4px;
+    line-height: 1;
+}
+
+.choose-list-box .list-style1 li {
+    font-weight: 500;
+}
+
+.has-thumb.vs-blog {
+    border-radius: 20px;
+}
+
+.wp-block-quote {
+    border-left: 0;
+}
+
+.blog-details .vs-blog-comment-meta:hover i {
+    color: var(--theme-color) !important;
+}
+
+.counter-carousel .media-counter {
+    flex-shrink: 0;
+}
+
+.header-links i {
+    margin: 0 5px 0 0;
+}
+
+.dropdown .dropdown-menu a {
+    display: block;
+    width: 100%;
+    padding: .25rem 1rem;
+    clear: both;
+    font-weight: 400;
+    color: #212529;
+    text-align: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+    background-color: transparent;
+    border: 0;
+
+    span {
+        color: currentColor;
+    }
+
+    &:hover {
+        color: var(--theme-color2);
+        background-color: var(--vs-secondary-color);
+    }
+}
+
+.error404 .sec-title span {
+    color: var(--theme-color);
+}
+
+.vs-widget_nav_menu .cat-item a {
+    background-color: var(--body-color);
+    border-radius: 30px;
+
+    &::after {
+        content: "\f061";
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-family: var(--icon-font);
+        color: var(--theme-color2);
+        text-align: center;
+        width: 40px;
+        height: 40px;
+        line-height: 40px;
+        background-color: var(--vs-secondary-color);
+        border-radius: 50%;
+        transition: all 0.5s ease;
+    }
+}
+
+.blog-audio.blog-img {
+    border-radius: 20px 20px 0 0;
+    transform: translateY(20px);
+}
+
+.vs-categorycloud {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    ul {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        list-style: none;
+        padding-left: 0;
+        margin-left: 0;
+        margin-bottom: 0;
+
+        a {
+            color: var(--text-color);
+            background-color: var(--white-color);
+            text-transform: capitalize;
+            display: inline-flex;
+            align-items: center;
+            padding: 7px 10px;
+            min-height: 30px;
+            border: 0;
+            line-height: 1;
+            font-weight: 400;
+            border-radius: 5px;
+
+            &:hover {
+                background-color: var(--theme-color);
+                color: var(--white-color);
+            }
+        }
+    }
+}
+
+.wp-block-latest-posts__post-title,
+.wp-block-rss__item-title {
+    font-weight: 700;
+}
+
+a.rsswidget {
+    display: block;
+    font-weight: 700;
+    color: var(--black-color);
+
+    &:hover {
+        color: var(--theme-color);
+    }
+}
+
+.blog-layout1 .vs-blog .blog-img img {
+    width: 100%;
+}
+
+@media (max-width: 1599px) {
+    .hero-layout2 .slick-dots {
+        display: none !important;
+    }
+
+    .arrow-wrap .slick-arrow {
+        display: none !important;
+    }
+}
+
+@media (max-width: 991px) {
+
+    .gallery-layout3 .title-area,
+    .blog-layout11 .title-area,
+    .blog-layout1 .title-area,
+    .faq-layout1 .title-area,
+    .testimonial-layout1 .title-area {
+        text-align: center;
+    }
+}
+
+.portfolio-info-list {
+    list-style: none;
+    padding-left: 0;
+    margin-bottom: 0;
+    -moz-column-count: 3;
+    column-count: 3;
+    -moz-column-gap: 20px;
+    column-gap: 20px;
+
+    // margin: -2.5px;
+    @include respond-below(lg) {
+        column-count: 2;
+    }
+
+    @include respond-below(sm) {
+        column-count: 1;
+    }
+}
+
+input[type="radio"] {
+    padding: 0;
+}
+
+.tribe-common--breakpoint-medium.tribe-events .tribe-events-l-container {
+    padding-bottom: 80px;
+}

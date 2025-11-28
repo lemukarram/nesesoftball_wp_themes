@@ -1,0 +1,101 @@
+<?php
+
+/* 
+ * Author: Cantoya
+ * Created: 19 Jan 2018
+ * Purpose: Make PHP pages look like the ones created by WordPress.
+ * 
+ * Modeled from an example in chapter 18 of Ullman's "PHP & MySql" book, 5th edition
+ *
+ */
+
+// this should be set before this header is included
+if (!isset($page_title)) {
+    $page_title = "Unknown";
+}
+
+?>
+
+<!DOCTYPE html>
+<html lang="en-US" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8" />
+    <title><?php echo $page_title; ?></title> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
+    <link rel="stylesheet" type="text/css" media="all" href="http://www.neseniorsoftball.com/ness/wp-content/themes/appointway/style.css" /> 
+    <style>
+        .regButton {
+                background-color:#5cbf2a;
+                -moz-border-radius:17px;
+                -webkit-border-radius:17px;
+                border-radius:17px;
+                border:1px solid #18ab29;
+                display:inline-block;
+                cursor:pointer;
+                color:#ffffff;
+                font-size:15px;
+                padding:2px 10px;
+                text-decoration:none;
+                text-shadow:0px 1px 0px #2f6627;
+        }
+        .regButton:hover {
+                background-color:#44c767;
+        }
+        .regButton:active {
+                position:relative;
+                top:1px;
+        }
+        .regDiv {
+            margin: 20px 30px;
+        }
+        .identTable {
+          border-collapse: collapse;
+        }
+        .identTd, .identTh {
+          border: 1px solid #000000;
+          text-align: left;
+          padding: 4px;
+        }
+        .identTr:nth-child(odd) {
+          background-color: #dddddd;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+        }
+
+        .column {
+            float: left;
+            width: 50%;
+            padding: 10px;
+        }
+
+        .row:after {
+            content: "";
+            display: table;
+            clear: both;
+        }
+    </style>
+</head>
+<body class="page page-template page-template-fullPage page-template-fullPage-php no-customize-support" style="background:url('');">
+    <div class="header_container">
+        <div class="container_24">
+            <div class="grid_24">
+                <div class="header">
+                    <div class="grid_14 alpha">
+                        <div class="logo">
+                            <a href="http://www.neseniorsoftball.com"><img 
+src="http://www.neseniorsoftball.com/ness/wp-content/uploads/2018/07/NSS_Banner_Large_with_white_tagline.png" alt="Nebraska Senior Softball logo"/></a>
+                        </div>
+                    </div>      
+                </div>
+            </div>
+            <div class="clear"></div>
+        </div>
+    </div>
+    <div class="regDiv">
+    <h1><?php echo $page_title; ?></h1>
+    </div>  
+<!-- end of header.html -->

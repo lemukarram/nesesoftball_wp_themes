@@ -1,0 +1,31 @@
+.facts-layout1{
+	background-color: $secondary-color;
+	position: relative;
+	.title-area{
+		margin-bottom: 22px;
+	}
+}
+.facts-info{
+	display: inline-flex;
+	align-items: center;
+	img{
+		margin-right: 20px;
+	}
+	.info-text{
+		font-size: 20px;
+		font-family: $title-font;
+		color: $body-color;
+		display: block;
+		font-weight: 700;
+	}
+}
+
+@include xs{
+	.facts-info{
+		display: block;
+		img{
+			margin-right: 0;
+			margin-bottom: 20px;
+		}
+	}
+}

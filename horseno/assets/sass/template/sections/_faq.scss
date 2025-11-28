@@ -1,0 +1,32 @@
+.faq-layout1{
+  position: relative;
+  margin-bottom: 82px;
+}
+.faq-layout2{
+  .accordion-style1{
+     .accordion-item{
+      background-color: $white-color;
+    }
+  }
+}
+.accordion-collapse{
+  border: none;
+}
+
+@include lg{
+  .faq-layout1 {
+    padding-top: 80px;
+    margin-bottom: 0;
+  }
+}
+
+@include sm{
+    .accordion-style1 .accordion-button {
+        font-size: 16px;
+    }
+}
+@include xs{
+    .accordion-style1 .accordion-button {
+        font-size: 12px;
+    }
+}

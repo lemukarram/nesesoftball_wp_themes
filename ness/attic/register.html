@@ -1,0 +1,103 @@
+<html>
+<head>
+<title>Registration</title>
+<link rel="stylesheet" type="text/css" media="all" href="http://www.neseniorsoftball.com/ness/wp-content/themes/appointway/style.css" /> 
+</head>
+<h1>2017 Fall Registration</h1>
+
+<form method=POST action='registration-submit-2017F.php'>
+<table>
+<tr><td>First Name</td><td><input type=text name=fname></td></tr>
+<tr><td>Last Name</td><td><input type=text name=lname></td></tr>
+<!--
+<tr><td>Date of birth (YYYY-MM-DD)</td><td><input type=text name=dob  onchange="isValidDate(this);"></td></tr>
+-->
+<tr><td>Day Phone #</td><td><input type=text name=phone_day></td></tr>
+<tr><td>Evening Phone #</td><td><input type=text name=phone_eve></td></tr>
+<tr><td>Address</td><td><input type=text name=addr1></td></tr>
+<tr><td>City</td><td><input type=text name=city></td></tr>
+<tr><td>State</td><td><input type=text name=state></td></tr>
+<tr><td>ZIP Code</td><td><input type=text name=postal></td></tr>
+<tr><td>Email Address</td><td><input type=text name=email></td></tr>
+<!--
+<tr><td>Emergency Contact Name</td><td><input type=text name=emercontact></td></tr>
+<tr><td>Emergency Contact Relation</td><td><input type=text name=emerrel></td></tr>
+<tr><td>Emergency Contact Phone #</td><td><input type=text name=emerph></td></tr>
+<tr><td>New Player</td><td><select name=reg_status>
+<option value='old'>No</option>
+<option value='new'>Yes</option>
+</select>
+</td></tr>
+-->
+<tr><th colspan=2>Game Commitment</th></tr>
+<tr><td>Monday</td><td><select name=r_mon_games>
+<option value='1'>1</option><option value='2'>2</option><option value='3'>3</option><option value='4'>4</option><option value='5'>5</option><option value='6'>6</option><option value='7'>7</option><option value='8'>8</option>
+</select>
+</td></tr>
+<tr><td>Wednesday</td><td><select name=r_wed_games>
+<option value='1'>1</option><option value='2'>2</option><option value='3'>3</option><option value='4'>4</option><option value='5'>5</option><option value='6'>6</option><option value='7'>7</option><option value='8'>8</option>
+</select>
+</td></tr>
+</table>
+<input type=hidden value=old name=reg_status>
+<pre>
+LIABILITY RELEASE STATEMENT
+I voluntarily, of my own free will, elect to participate in the Nebraska Senior Softball League 2017 Fall season (to include any training sessions). I
+understand and accept there are risks and hazards associated with softball that may result in injury or death, due to weather, playing conditions,
+equipment, and/or other participants.
+My conduct, both on and off the field, will be positive and professional. I agree to 1) abide by the Policies, Guidelines, and rules of the NSS
+league; 2) assist, when needed, in performing assigned duties in connection with league operations; 3) accept the decisions of the team manager,
+umpires, and NSS board of directors in good sportsmanship; 4) neither taunt nor degrade an opponent, teammate, or umpire; 5) avoid body contact
+that may result in injury to others; 6) never direct abusive or profane language at officials or opponents; 7) exercise control over family members
+and friends as they relate to points 3, 4, and 6 above; and 8) not commit an act that would be considered unsportsmanlike conduct.
+This statement releases, discharges, and forever holds harmless, Nebraska Senior Softball and its members from any liability resulting in injury,
+death, property damage, personal property loss, disability, loss of income or earning potential, and includes but not limited to the administration of
+First Aid, CPR, and/or Defibrillator use.
+</pre>
+<input type=checkbox name=reg_accept><b>I agree, accept, and acknowledge the details within the Player Liability Release Statement which includes the risk associated with
+the sport; rules regarding conduct and behavior; and review of the formal NSS Rules and Guidelines posted on the website.
+</b>
+<br/>Signature (Enter your full name)<input type=text name=reg_sign>
+<br/><input type=submit value='Register'>
+</form>
+
+<script>
+function isValidDate(textInput)
+{
+dateString = textInput.value;
+
+    // First check for the pattern
+    if(!/^\d{4}-\d{1,2}-\d{1,2}$/.test(dateString)) {
+alert("Enter a valid date format"); 
+textInput.focus();
+        return false;
+}
+
+    // Parse the date parts to integers
+    var parts = dateString.split("-");
+    var day = parseInt(parts[2], 10);
+    var month = parseInt(parts[1], 10);
+    var year = parseInt(parts[0], 10);
+
+    // Check the ranges of month and year
+    if(year < 1000 || year > 3000 || month == 0 || month > 12) {
+alert("Enter a valid date month and year"); 
+textInput.focus();
+        return false;
+}
+
+    var monthLength = [ 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 ];
+
+    // Adjust for leap years
+    if(year % 400 == 0 || (year % 100 != 0 && year % 4 == 0))
+        monthLength[1] = 29;
+
+    // Check the range of the day
+    ans = day > 0 && day <= monthLength[month - 1];
+if(ans==false) alert("Enter a valid day for this month "); 
+textInput.focus();
+return ans;
+};
+</script>
+
+</html>

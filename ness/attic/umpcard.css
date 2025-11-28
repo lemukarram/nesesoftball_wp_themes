@@ -1,0 +1,26 @@
+/*   
+Author: Paul Williams
+*/
+
+/* Layout Declarations */
+
+body {
+	background-color: yellow; 
+ 	margin: 3px; 
+	padding: 0;
+}
+
+.instruct {
+	color:red;
+	font-size:smaller;
+}
+
+#umpform {
+	font-family: "Trebuchet MS", "Lucida Grande", Sans-Serif;
+	font-size:14px;
+	font-weight: bold;
+}
+
+#umpratings td {
+	font-weight: normal;
+}
