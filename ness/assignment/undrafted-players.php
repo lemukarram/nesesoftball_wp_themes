@@ -3,9 +3,9 @@
  * Modernized Undrafted Players Page
  * Features:
  * 1. Robust WP Bootstrap
- * 2. Modern Filter UI (Segmented Control)
- * 3. Responsive DataTables
- * 4. Theme Color #588157
+ * 2. Uses centralized assets (CSS/JS)
+ * 3. Segmented Filter UI
+ * 4. Searchable Player Pool
  */
 
 // --- 1. Robust WordPress Bootstrap ---
@@ -22,189 +22,14 @@ $common_dir = dirname(__FILE__) . "/../common/";
 require_once($common_dir . "generic-functions.php");
 require_once($common_dir . "shortcode-functions.php");
 
+// Load Asset Helper
+$assets_func = $common_dir . 'assets.php';
+if(file_exists($assets_func)) require_once($assets_func);
+
 // Constants
 define("ALL", "all");
 define("ONLY_NEW", "new");
 define("ONLY_RETURNING", "returning");
-
-// --- CSS & JS Injection ---
-?>
-<!-- DataTables CSS -->
-<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
-<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/responsive/2.4.1/css/responsive.dataTables.min.css">
-
-<style>
-    :root {
-        --theme-color: #588157;
-        --theme-hover: #3a5a3a;
-        --light-bg: #f9f9f9;
-        --border-color: #ddd;
-    }
-
-    /* General Container */
-    .ness-container {
-        padding: 20px;
-        background: #fff;
-        max-width: 100%;
-        margin: 0 auto;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    h2 { color: var(--theme-color) !important; margin-top: 0; }
-
-    /* Modern Filter Group (Segmented Control) */
-    .filter-group {
-        display: flex;
-        justify-content: center;
-        margin-bottom: 25px;
-        background: #eee;
-        padding: 5px;
-        border-radius: 50px;
-        width: fit-content;
-        margin-left: auto;
-        margin-right: auto;
-    }
-
-    .filter-option {
-        position: relative;
-    }
-
-    .filter-option input[type="radio"] {
-        display: none;
-    }
-
-    .filter-option label {
-        display: inline-block;
-        padding: 10px 25px;
-        cursor: pointer;
-        border-radius: 50px;
-        font-weight: 600;
-        color: #666;
-        transition: all 0.3s ease;
-        margin: 0;
-    }
-
-    .filter-option input[type="radio"]:checked + label {
-        background-color: var(--theme-color);
-        color: white;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-    }
-
-    /* DataTables Customization */
-    table.dataTable thead th {
-        background-color: var(--theme-color) !important;
-        color: white !important;
-        padding: 12px;
-        white-space: nowrap;
-    }
-    
-    /* Image Styling */
-    .player-thumb {
-        width: 40px;
-        height: 40px;
-        object-fit: cover;
-        border-radius: 50%;
-        border: 2px solid #fff;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        transition: transform 0.2s;
-    }
-    .player-thumb:hover {
-        transform: scale(2.5);
-        z-index: 99;
-        position: relative;
-        border-radius: 4px;
-    }
-
-    /* Links */
-    a { color: var(--theme-color); text-decoration: none; font-weight: 500; }
-    a:hover { text-decoration: underline; color: var(--theme-hover); }
-
-    /* Mobile Card View */
-    @media screen and (max-width: 768px) {
-        table.dataTable thead { display: none; }
-        
-        table.dataTable tbody tr {
-            display: block;
-            margin-bottom: 15px;
-            border: 1px solid #ddd;
-            border-top: 4px solid var(--theme-color) !important;
-            border-radius: 8px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-            background: #fff;
-            padding: 15px;
-        }
-        
-        table.dataTable tbody td {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #eee;
-            padding: 8px 0;
-            text-align: right;
-        }
-        
-        table.dataTable tbody td:last-child { border-bottom: none; }
-
-        /* Label injection */
-        table.dataTable tbody td:before {
-            content: attr(data-label);
-            font-weight: bold;
-            color: #555;
-            text-align: left;
-            margin-right: 15px;
-            text-transform: uppercase;
-            font-size: 0.85rem;
-        }
-        
-        /* Specific adjustments */
-        .filter-group { flex-direction: column; width: 100%; border-radius: 8px; }
-        .filter-option label { width: 100%; text-align: center; border-radius: 4px; }
-        
-        /* Profile Row on Mobile */
-        table.dataTable tbody td[data-label="Name"] {
-            font-size: 1.2em;
-            color: var(--theme-color);
-            justify-content: flex-start;
-            border-bottom: 2px solid #eee;
-            margin-bottom: 5px;
-            padding-bottom: 10px;
-        }
-        table.dataTable tbody td[data-label="Name"]:before { display: none; }
-        
-        table.dataTable tbody td[data-label="Photo"] {
-            justify-content: center;
-            background: #f9f9f9;
-            margin: -15px -15px 10px -15px;
-            padding: 10px;
-            border-radius: 8px 8px 0 0;
-        }
-        table.dataTable tbody td[data-label="Photo"]:before { display: none; }
-        .player-thumb { width: 80px; height: 80px; }
-    }
-</style>
-
-<!-- Scripts -->
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script type="text/javascript" src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
-<script type="text/javascript" src="https://cdn.datatables.net/responsive/2.4.1/js/dataTables.responsive.min.js"></script>
-
-<script>
-$(document).ready(function() {
-    $('#undraftedTable').DataTable({
-        responsive: true,
-        paging: false,
-        searching: true,
-        info: true,
-        ordering: false, // We rely on PHP's complex sorting logic for Draft Order
-        language: {
-            search: "",
-            searchPlaceholder: "Search Players..."
-        }
-    });
-});
-</script>
-
-<?php
 
 // --- Logic Functions ---
 
@@ -299,13 +124,20 @@ add_shortcode('undrafted', 'showUndraftedPlayers');
 
 function showUndraftedPlayers($atts, $content = null) {
 
+    // Capture Output Buffer to Inject Assets safely
+    ob_start();
+    if(function_exists('load_ness_assets')) {
+        load_ness_assets(); 
+    }
+    $out = ob_get_clean();
+
     // Permission Check
     if (is_user_logged_in()) {
         if (!userIsCoachOrHigher()) {
-            return "<div class='ness-container'><div class='alert alert-danger'>You do not have privileges to view draft information.</div></div>";
+            return "<div class='ness-container'><div class='advisory-box advisory-error'>You do not have privileges to view draft information.</div></div>";
         }
     } else {
-        return "<div class='ness-container'><div class='alert alert-warning'>You must be logged in to view draft information.</div></div>";
+        return "<div class='ness-container'><div class='advisory-box advisory-info'>You must be logged in to view draft information.</div></div>";
     }
         
     // Attributes
@@ -320,8 +152,50 @@ function showUndraftedPlayers($atts, $content = null) {
     // Filter Logic
     $filter = isset($_REQUEST['filter']) ? $_REQUEST['filter'] : ALL;
     
-    // Build Output
-    $out = "<div class='ness-container'>";
+    // Page Specific CSS (Segmented Control - unique to this view)
+    $out .= "<style>
+        .filter-group {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 25px;
+            background: #eee;
+            padding: 5px;
+            border-radius: 50px;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .filter-option label {
+            display: inline-block;
+            padding: 10px 25px;
+            cursor: pointer;
+            border-radius: 50px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s ease;
+            margin: 0;
+        }
+        .filter-option input[type='radio'] { display: none; }
+        .filter-option input[type='radio']:checked + label {
+            background-color: var(--theme-color);
+            color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .player-thumb {
+            width: 40px; height: 40px; object-fit: cover; border-radius: 50%;
+            border: 2px solid #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .player-thumb:hover { transform: scale(2.5); z-index: 99; position: relative; border-radius: 4px; }
+        
+        @media screen and (max-width: 768px) {
+            .filter-group { flex-direction: column; width: 100%; border-radius: 8px; }
+            .filter-option label { width: 100%; text-align: center; border-radius: 4px; }
+            .player-thumb { width: 80px; height: 80px; }
+        }
+    </style>";
+
+    $out .= "<div class='ness-container'>";
     $out .= "<h3 style='text-align:center; color:var(--theme-color);'>Undrafted Players ($season)</h3>";
 
     // Filter UI
@@ -370,10 +244,10 @@ function showUndraftedPlayers($atts, $content = null) {
             $out .= "<td data-label='Photo'><img src='$imgSrc' alt='{$player['name']}' class='player-thumb'></td>";
         }
         
-        // Use new popup function (uses popup.js)
+        // Use new popup function (uses popup.js via assets.php)
         $popupLink = "javascript:popup({$player['id']}, '..');";
         
-        $out .= "<td data-label='Name'><a href=\"$popupLink\">{$player['name']}</a></td>";
+        $out .= "<td data-label='Name'><a href=\"$popupLink\" style='color:var(--theme-color); text-decoration:none; font-weight:600;'>{$player['name']}</a></td>";
         $out .= "<td data-label='Age'>{$player['age']}</td>";
         $out .= "<td data-label='New?'>$isNewPlayer</td>";
         $out .= "<td data-label='Position'>{$player['position']}</td>";
@@ -387,8 +261,21 @@ function showUndraftedPlayers($atts, $content = null) {
     
     $out .= "</tbody></table>";
     
-    // Inject popup.js if not already loaded by theme
-    $out .= '<script src="../common/popup.js"></script>';
+    // Init Script for this specific table
+    $out .= "<script>
+    $(document).ready(function() {
+        if (!$.fn.DataTable.isDataTable('#undraftedTable')) {
+            $('#undraftedTable').DataTable({
+                responsive: true,
+                paging: false,
+                searching: true,
+                info: true,
+                ordering: false,
+                language: { search: '', searchPlaceholder: 'Search Players...' }
+            });
+        }
+    });
+    </script>";
     
     $out .= "</div>"; // Close container
     

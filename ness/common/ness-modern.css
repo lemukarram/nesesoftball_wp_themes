@@ -1,0 +1,240 @@
+/* * NESS Modern Theme
+ * Consolidated styles for the entire application.
+ */
+
+:root {
+    --theme-color: #588157;
+    --theme-hover: #3a5a3a;
+    --light-bg: #f9f9f9;
+    --border-color: #ddd;
+    --danger-color: #dc3545;
+    --danger-hover: #c82333;
+    --warning-color: #f39c12;
+    --text-color: #333;
+}
+
+/* --- General Layout --- */
+.ness-container {
+    padding: 20px;
+    background: #fff;
+    max-width: 100%;
+    margin: 0 auto;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text-color);
+}
+
+h2, h3, h4 { color: var(--theme-color) !important; margin-top: 0; }
+h2 { border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 20px; }
+
+/* --- Buttons --- */
+.ness-btn {
+    background-color: var(--theme-color) !important;
+    color: white !important;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.3s;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    text-decoration: none;
+    display: inline-block;
+}
+.ness-btn:hover { background-color: var(--theme-hover) !important; color: white !important; }
+
+.ness-btn-secondary { background-color: #6c757d !important; }
+.ness-btn-secondary:hover { background-color: #5a6268 !important; }
+
+.ness-btn-danger { background-color: var(--danger-color) !important; }
+.ness-btn-danger:hover { background-color: var(--danger-hover) !important; }
+
+.ness-btn-outline {
+    background-color: transparent !important;
+    border: 1px solid var(--theme-color) !important;
+    color: var(--theme-color) !important;
+}
+.ness-btn-outline:hover { background-color: #f0f8f0 !important; }
+
+/* --- Forms & Filters --- */
+.filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 15px;
+    background: var(--light-bg);
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+    border-left: 5px solid var(--theme-color);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 200px;
+}
+
+.form-group label {
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #555;
+}
+
+select, input[type="text"], input[type="date"], input[type="number"], input[type="email"], input[type="tel"] {
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    width: 100%;
+    min-width: 150px;
+    height: 40px;
+    box-sizing: border-box;
+}
+
+select:focus, input:focus {
+    border-color: var(--theme-color);
+    outline: none;
+}
+
+/* --- DataTables Overrides --- */
+table.dataTable thead th {
+    background-color: var(--theme-color) !important;
+    color: white !important;
+    padding: 12px;
+    white-space: nowrap;
+}
+
+/* --- Cards --- */
+.result-card, .edit-card, .upload-box, .status-card, .exception-card, .warning-card {
+    background: #fff;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 25px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+}
+
+/* Status Card Variants */
+.status-card .status-icon { font-size: 3rem; margin-bottom: 15px; display: block; }
+.status-card .found-icon { color: var(--theme-color); }
+.status-card .question-icon { color: var(--warning-color); }
+
+.result-success { background-color: #d4edda; border-color: #c3e6cb; color: #155724; }
+.result-error { background-color: #f8d7da; border-color: #f5c6cb; color: #721c24; }
+
+/* Upload Box */
+.upload-box {
+    border: 2px dashed #ccc;
+    text-align: center;
+    background: #fafafa;
+}
+.upload-box:hover { border-color: var(--theme-color); background: #f0f8f0; }
+
+/* Log Console */
+.log-container {
+    background: #2d2d2d;
+    color: #e0e0e0;
+    padding: 15px;
+    border-radius: 4px;
+    height: 300px;
+    overflow-y: auto;
+    font-family: monospace;
+    font-size: 0.85rem;
+    margin-top: 20px;
+    border-left: 5px solid var(--theme-color);
+}
+.log-entry { margin-bottom: 5px; border-bottom: 1px solid #444; padding-bottom: 2px; }
+.log-success { color: #81c784; }
+.log-error { color: #e57373; }
+.log-warn { color: #ffb74d; }
+.log-info { color: #64b5f6; }
+
+/* --- Specific Components --- */
+
+/* Division Headers */
+.ness-division-header {
+    background-color: var(--theme-color) !important;
+    color: white !important;
+    padding: 10px 15px;
+    border-radius: 5px 5px 0 0;
+    margin-top: 30px;
+    margin-bottom: 0;
+}
+.ness-division-header h4 { margin: 0; color: white !important; }
+
+/* Draft: On The Clock */
+.on-the-clock {
+    background: var(--theme-color);
+    color: white;
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 15px rgba(88, 129, 87, 0.3);
+}
+.clock-label { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; }
+.clock-team { font-size: 1.8rem; font-weight: bold; margin: 10px 0; }
+.clock-pick { font-size: 1.1rem; background: rgba(255,255,255,0.2); display: inline-block; padding: 5px 15px; border-radius: 20px; }
+
+/* Advisory/Alert Boxes */
+.advisory-box {
+    padding: 15px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+    border-left: 5px solid;
+}
+.advisory-info { background: #e7f3fe; border-color: #2196F3; color: #0c5460; }
+.advisory-success { background: #d4edda; border-color: #28a745; color: #155724; }
+.advisory-error { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+
+/* --- Mobile Responsive (Universal) --- */
+@media screen and (max-width: 768px) {
+    .ness-btn { width: 100%; margin-top: 10px; }
+    .filter-form, .form-row { flex-direction: column; align-items: stretch; }
+    .form-group { width: 100%; min-width: 100%; }
+    
+    /* DataTables Mobile Cards */
+    table.dataTable thead { display: none; }
+    
+    table.dataTable tbody tr {
+        display: block;
+        margin-bottom: 15px;
+        border: 1px solid #ddd;
+        border-top: 4px solid var(--theme-color) !important;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        background: #fff;
+        padding: 15px;
+        position: relative;
+    }
+    
+    table.dataTable tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #eee;
+        padding: 8px 0;
+        text-align: right;
+    }
+    
+    table.dataTable tbody td:last-child { border-bottom: none; }
+
+    /* Label Injection */
+    table.dataTable tbody td:before {
+        content: attr(data-label);
+        font-weight: bold;
+        color: #555;
+        text-align: left;
+        margin-right: 15px;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        flex: 1;
+    }
+}
+
+.ness-container .nice-select {
+    width: 75%;
+    margin-right: 12px;
+}

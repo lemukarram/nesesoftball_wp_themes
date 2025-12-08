@@ -24,6 +24,7 @@ if(file_exists($common_dir . "generic-functions.php")) require_once($common_dir 
 if(file_exists($common_dir . "db-functions.php")) require_once($common_dir . "db-functions.php");
 if(file_exists($common_dir . "shortcode-functions.php")) require_once($common_dir . "shortcode-functions.php");
 if(file_exists(dirname(__FILE__) . "/common.php")) require_once(dirname(__FILE__) . "/common.php");
+$assets_func = dirname(__FILE__) . '/../common/assets.php';
 
 // --- 3. Constants ---
 define("DIVISION","division");
@@ -41,121 +42,6 @@ define("WON_LOSS_DIFF","won_loss_differential");
 
 $season = NULL;
 
-?>
-
-<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
-<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/responsive/2.4.1/css/responsive.dataTables.min.css">
-
-<style>
-    :root {
-        --theme-color: #588157;
-        --theme-hover: #3a5a3a;
-        --light-bg: #f9f9f9;
-    }
-
-    /* General Container */
-    .ness-container {
-        padding: 20px 0;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-    
-    .ness-division-header {
-        background-color: var(--theme-color) !important;
-        color: white !important;
-        padding: 10px 15px;
-        border-radius: 5px 5px 0 0;
-        margin-top: 30px;
-        margin-bottom: 0;
-    }
-    
-    .ness-division-header h4 {
-        margin: 0;
-        color: white !important;
-        font-weight: 600;
-    }
-
-    /* Links */
-    a { color: var(--theme-color) !important; text-decoration: none; }
-    a:hover { color: var(--theme-hover) !important; text-decoration: underline; }
-
-    /* DataTables Customization */
-    table.dataTable.ness-standings-table thead th {
-        background-color: var(--theme-color) !important;
-        color: white !important;
-        padding: 12px;
-        border-bottom: 2px solid var(--theme-hover) !important;
-    }
-
-    /* Mobile Card View */
-    @media screen and (max-width: 768px) {
-        table.dataTable.ness-standings-table thead { display: none; }
-        
-        table.dataTable.ness-standings-table tbody tr {
-            display: block;
-            margin-bottom: 15px;
-            border: 1px solid #ddd;
-            border-top: 4px solid var(--theme-color) !important;
-            border-radius: 8px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-            background: #fff;
-            padding: 15px;
-        }
-        
-        table.dataTable.ness-standings-table tbody td {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #eee;
-            padding: 8px 0;
-            text-align: right;
-        }
-        
-        table.dataTable.ness-standings-table tbody td:last-child { border-bottom: none; }
-
-        table.dataTable.ness-standings-table tbody td:before {
-            content: attr(data-label);
-            font-weight: bold;
-            color: #555;
-            text-align: left;
-            margin-right: 15px;
-            text-transform: uppercase;
-            font-size: 0.85rem;
-            flex: 1;
-        }
-        
-        /* Highlight the Team Name row in card view */
-        table.dataTable.ness-standings-table tbody td[data-label="Team"] {
-            font-size: 1.2em;
-            font-weight: bold;
-            color: var(--theme-color) !important;
-            border-bottom: 2px solid #eee;
-            justify-content: center;
-            text-align: center;
-        }
-        table.dataTable.ness-standings-table tbody td[data-label="Team"]:before {
-            display: none; /* Hide label for team name to make it look like a header */
-        }
-    }
-</style>
-
-<!-- Scripts -->
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script type="text/javascript" src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
-<script type="text/javascript" src="https://cdn.datatables.net/responsive/2.4.1/js/dataTables.responsive.min.js"></script>
-
-<script>
-$(document).ready(function() {
-    $('.ness-standings-table').DataTable({
-        responsive: true,
-        paging: false,
-        searching: false, // Usually don't search standings, just view them
-        info: false,
-        ordering: false // Important: PHP handles the complex sorting logic, let's keep it fixed
-    });
-});
-</script>
-
-<?php
 
 // --- Logic Functions (Preserved) ---
 
@@ -531,7 +417,11 @@ function teamStandings($atts, $content = null) {
     $teams = getTeams($season);
     $divisions = determineLeagueStandings($teams);
 
-    $content = "<div class='ness-container'>";
+    ob_start();
+    load_ness_assets();
+    $content = ob_get_clean();
+
+    $content .= "<div class='ness-container'>";
     $content .= "<div id='seasontitle'><h3 style='color:var(--theme-color) !important;'>" . parseSeason($season) . "</h3></div>";
     $content .= "<p style='font-style:italic; font-size:0.9em;'>* tie-breaker columns are marked with asterisks.</p>"; 
     

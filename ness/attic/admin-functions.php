@@ -1,224 +1,187 @@
 <?php
+/**
+ * Modernized Player Admin Shortcode
+ * Usage: [playeradmin season="2025S"]
+ * Features:
+ * 1. Robust WP Bootstrap
+ * 2. DataTables with Search/Sort
+ * 3. Links to Edit Player Form instead of inline JS
+ * 4. Theme Color #588157
+ */
+
+// --- 1. Robust WordPress Bootstrap ---
+if (!defined('ABSPATH')) {
+    $path_to_wp = $_SERVER['DOCUMENT_ROOT'] . '/wp-load.php';
+    if ( file_exists( $path_to_wp ) ) {
+        require_once( $path_to_wp );
+    } else {
+        require_once( dirname( __FILE__ ) . '/../../../../wp-load.php' );
+    }
+}
+
+// --- 2. Dependencies ---
+$common_dir = dirname(__FILE__) . "/../common/";
+if(file_exists($common_dir . "generic-functions.php")) require_once($common_dir . "generic-functions.php");
+if(file_exists($common_dir . "assets.php")) require_once($common_dir . "assets.php");
+
+// --- Logic Functions ---
 
 add_shortcode( 'playeradmin' , 'playeradmin_cb' );
-function playeradmin_cb($atts, $content){
- $user = wp_get_current_user();
- if (isset ($user) && $user->id > 0 && current_user_can('edit_pages')){
-	global $wpdb;
-	extract( shortcode_atts( array('season' => '', 'style' => 'none', 'printable' => false), $atts ) );
-	global $wp_query;
-	$seasonFilter = $_GET['season'];
-	$query = "SELECT * FROM {$wpdb->prefix}players p ORDER BY p.name_last, p.name_first ";
 
-	$players = $wpdb->get_results($query);
-	
+function playeradmin_cb($atts, $content = null) {
+    
+    // Permission Check
+    $user = wp_get_current_user();
+    if (!isset($user) || $user->ID == 0 || !current_user_can('edit_pages')) {
+        return '<div class="ness-container"><div class="advisory-box advisory-error">Access Denied. You must be an editor or administrator.</div></div>';
+    }
 
-	$content .= "<form action='/ness/wp-content/themes/ness/player-save.php'><table id='playerlist'>";
-	$content .= "<thead><tr><th class='hdrrow'>ID</th><th class='hdrrow'/>
-					<th class='hdrrow'>Last Name</th>
-					<th class='hdrrow'>First</th>
-					<th class='hdrrow'>Position</th>";
-	
-	// toAllText() function is declared in nifty.js
-	$content .= "<th class='hdrrow'>DOB</th>
-				<th class='hdrrow'>Size</th>
-			 	<th class='hdrrow'>Street</th>
-			 	<th class='hdrrow'>City</th>
-			 	<th class='hdrrow'>St</th>
-			 	<th class='hdrrow'>Zip</th>
-			 	<th class='hdrrow'>Day</th>
- 			 	<th class='hdrrow'>Evening</th>
- 			 	<th class='hdrrow'>OK</th>
- 			 	<th class='hdrrow'>Email</th>
- 			 	<th class='hdrrow'>OK</th>
- 			 	<th class='hdrrow'>Em. Contact</th>
-			 	<th class='hdrrow'>Relation</th>
-			 	<th class='hdrrow'>Em. Phone</th><th/>";
-	$content .= "</tr></thead><tbody>";
-	$count = 0;
-	foreach($players as $k=>$player){
-		$id = $player->player_id;
-		$last_reg = get_last_registration_season($id);
-		if($seasonFilter!="" && $seasonFilter!=$last_reg) continue;
-		
-		$count++;
-		$cls = ($count % 2)? 'oddrow' : 'evenrow';
+    global $wpdb;
+    extract( shortcode_atts( array('season' => '', 'style' => 'none', 'printable' => false), $atts ) );
+    
+    // Handle Season Filter
+    $seasonFilter = isset($_GET['season']) ? $_GET['season'] : $season;
+    
+    // Capture Output for Assets
+    ob_start();
+    if(function_exists('load_ness_assets')) {
+        load_ness_assets();
+    }
+    $assets = ob_get_clean();
 
-		
-		$upperPos = strtoupper($player->position);
-		$upperSize = strtoupper($player->size);
-		
-		$phone_day = 'not available';
-		if ($player->phone_day != NULL) {
-			$phone_day = format_phone($player->phone_day);
-		}
-		if (!$player->ok2pub_ph && !isContributor()) {
-			$phone_day = '<i>Withheld</i>';
-		}
-		
-		$phone_eve = 'not available';
-		if ($player->phone_eve != NULL) {
-			$phone_eve = format_phone($player->phone_eve);
-		}
-		if (!$player->ok2pub_ph && !isContributor()) {
-			$phone_eve = '<i>Withheld</i>';
-		}
-		
-		$email = 'not available';
-		if ($player->email != NULL) {
-			$email = $player->email;
-		}
-		if (!$player->ok2pub_email && !isContributor()) {
-			$email = '<i>Withheld</i>';
-		}
-		
-		$phone_econtact = 'not available';
-		if ($player->phone_contact != NULL) {
-			$phone_econtact = format_phone($player->phone_contact);
-		}
-		if (!$player->ok2pub_ph && !isContributor()) {
-			$phone_econtact = '<i>Withheld</i>';
-		}
-		
-		$ok_ph = $player->ok2pub_ph? "yes" : "no";
-		$ok_email = $player->ok2pub_email? "yes" : "no";
-		
-		
-		
-		if(current_user_can('edit_posts')){
-			$content .= "<tr id='$id' onclick='editthis($id)'><td class='{$cls}'>$id</td>";	
-		} else {
-			$content .= "<tr><td class='{$cls}'>$id</td>";
-		}
-		$content .= "<td class='{$cls}'>($last_reg)</td><td nowrap='nowrap' class='{$cls}' name='name_last'>{$player->name_last}</td>
-					<td class='{$cls}' name='name_first'>{$player->name_first}</td>
-					<td class='{$cls}' name='position'>$upperPos</td>";
+    $content .= $assets;
+    $content .= "<div class='ness-container'>";
 
-		$content .= "<td nowrap='nowrap' class='{$cls}' name='date_birth'>{$player->date_birth}</td>
-							 <td nowrap='nowrap' class='{$cls}' name='size'>$upperSize</td>
-							 <td nowrap='nowrap' class='{$cls}' name='addr1'>{$player->addr1}</td>
-							 <td nowrap='nowrap' class='{$cls}' name='city'>{$player->city}</td>
- 							 <td nowrap='nowrap' class='{$cls}' name='state'>{$player->state}</td>
- 							 <td nowrap='nowrap' class='{$cls}' name='postal'>{$player->postal}</td>
- 							 <td nowrap='nowrap' class='{$cls}' name='phone_day'>$phone_day</td>
- 							 <td nowrap='nowrap' class='{$cls}' name='phone_eve'>$phone_eve</td>
- 							 <td nowrap='nowrap' class='{$cls}' name='ok2pub_ph'>$ok_ph</td>
- 							 <td nowrap='nowrap' class='{$cls}' name='email'>$email</td>
- 							 <td nowrap='nowrap' class='{$cls}' name='ok2pub_email'>$ok_email</td>
- 							 <td nowrap='nowrap' class='{$cls}' name='name_contact'>{$player->name_contact}</td>
-							 <td nowrap='nowrap' class='{$cls}' name='rel_contact'>{$player->rel_contact}</td>
-							 <td nowrap='nowrap' class='{$cls}' name='phone_contact'>$phone_econtact</td>";
-					
-		$content .= "</tr>";
-	}
-	$content .= '</tbody></table></form>
-	<script type="text/javascript">';
-	$content .= 
-"
-function chngPage(sel)
-{
-    window.location=sel.options[sel.selectedIndex].value;
-}
-var savedHtml = '';
-var savedOnclick = '';
-var edittingRow;
-function editthis(id) {
-  if (savedOnclick == ''){
-	if (savedHtml == ''){
-		edittingRow = jQuery('#'+id);
-		savedHtml = edittingRow.html();
-		savedOnclick = edittingRow[0].onclick;
-		edittingRow[0].onclick = null;
-		editRow(edittingRow);
-	} else {
-		alert('You can only edit one player at a time.');
-	}
-  } else {
-    // this happens for the quit click event after the quitRow() call is done, so ignore
-  	savedOnclick = '';
-  }
-}
-function quitRow(){
-	var rowid = edittingRow.attr('id');
-	edittingRow.html(savedHtml);
-	edittingRow[0].onclick = savedOnclick;
-	savedHtml = '';
-}
-function newRow() {
-	var first = true;
-	var playerTable = jQuery('table#playerlist');
-	// make a copy of the first tr in the tbody
-	var newtr = jQuery('table#playerlist tbody tr:nth-child(1)').clone();
-	newtr[0].onclick = null;
-	newtr.attr('id','new');
-	// insert the copy as a new tr
-	jQuery('table#playerlist tbody tr:nth-child(1)').before(newtr);
-    jQuery('td',newtr).each(function() {
-    	var thisCell = jQuery(this);
-    	if (first){
-    		// the first cell is the player id cell, not editable
-    		first = false;
-    		thisCell.html('<input type=\"submit\" name=\"action\" value=\"Save\" /><input name=\"pid\" type=\"hidden\" value=\"new\"/>');
-		} else {
-    		if (thisCell.attr('name')){
-    			// only named cells get input text boxes
-	  			thisCell.html('<input name=\"' + thisCell.attr('name') + '\" type=\"text\" value=\"\" />');
-	  		} else {
-	  			thisCell.html('');
-	  		}
-	  	}
+    // Filter UI
+    if(current_user_can('edit_posts')){
+        $content .= "<div class='filter-form' style='margin-bottom:20px;'>";
+        $content .= "<form method='get' style='display:flex; align-items:center; gap:10px;'>";
+        $content .= "<label style='font-weight:bold;'>Filter by Season:</label>";
+        $content .= "<select name='season' onchange='this.form.submit()'>";
+        $content .= "<option value=''>-- All Time --</option>";
+        
+        // Get Seasons List
+        $seasons_query = "SELECT distinct(season) as season FROM {$wpdb->prefix}teams order by season desc";
+        $seasons = $wpdb->get_results($seasons_query);
+        
+        foreach ($seasons as $s) {
+            $sel = ($seasonFilter == $s->season) ? 'selected' : '';
+            $content .= "<option value='" . $s->season . "' $sel>" . $s->season . "</option>";
+        }
+        
+        $content .= "</select>";
+        $content .= "</form>";
+        
+        // New Player Button (Links to Manage Player Dashboard)
+        $content .= "<div style='margin-left:auto;'>";
+        $content .= "<a href='/ness/wp-content/themes/ness/player/manage-player.php' class='ness-btn'>Manage / New Player</a>";
+        $content .= "</div>";
+        $content .= "</div>";
+    }
+
+    // Table Construction
+    $content .= "<table id='playerAdminTable' class='display responsive nowrap' style='width:100%'>";
+    $content .= "<thead><tr>";
+    $content .= "<th>ID</th>";
+    $content .= "<th>Last Reg</th>";
+    $content .= "<th>Last Name</th>";
+    $content .= "<th>First Name</th>";
+    $content .= "<th>Pos</th>";
+    $content .= "<th>DOB</th>";
+    $content .= "<th>Size</th>";
+    $content .= "<th>City</th>";
+    $content .= "<th>State</th>";
+    $content .= "<th>Phone (D)</th>";
+    $content .= "<th>Phone (E)</th>";
+    $content .= "<th>Email</th>";
+    $content .= "<th>Action</th>"; // New Action Column
+    $content .= "</tr></thead><tbody>";
+
+    // Fetch Players
+    // Note: {prefix}players implies ness_players based on previous files. 
+    // If ness_players is standard, use that. Using wpdb prefix logic to be safe matching legacy.
+    $table_name = (strpos($wpdb->prefix, 'ness_') === false) ? 'ness_players' : $wpdb->prefix . 'players';
+    
+    // Fallback if prefix logic fails in specific WP setup
+    if($wpdb->get_var("SHOW TABLES LIKE '$table_name'") != $table_name) {
+        $table_name = 'ness_players';
+    }
+
+    $query = "SELECT * FROM $table_name p ORDER BY p.name_last, p.name_first";
+    $players = $wpdb->get_results($query);
+
+    foreach($players as $player){
+        $id = $player->player_id;
+        
+        // Filter Logic
+        $last_reg = (function_exists('get_last_registration_season')) ? get_last_registration_season($id) : '-';
+        if($seasonFilter != "" && $seasonFilter != $last_reg) continue;
+
+        // Formatting
+        $upperPos = strtoupper($player->position);
+        $upperSize = strtoupper($player->size);
+        
+        // Privacy Checks (Legacy Logic preserved)
+        $is_contrib = function_exists('isContributor') ? isContributor() : current_user_can('edit_posts');
+        
+        $phone_day = ($player->phone_day) ? formatPhone($player->phone_day) : '-';
+        if (!$player->ok2pub_ph && !$is_contrib) $phone_day = '<i style="color:#999;">Withheld</i>';
+        
+        $phone_eve = ($player->phone_eve) ? formatPhone($player->phone_eve) : '-';
+        if (!$player->ok2pub_ph && !$is_contrib) $phone_eve = '<i style="color:#999;">Withheld</i>';
+        
+        $email = ($player->email) ? $player->email : '-';
+        if (!$player->ok2pub_email && !$is_contrib) $email = '<i style="color:#999;">Withheld</i>';
+
+        // Row Generation
+        $content .= "<tr>";
+        $content .= "<td>$id</td>";
+        $content .= "<td>$last_reg</td>";
+        $content .= "<td style='font-weight:bold; color:var(--theme-color);'>{$player->name_last}</td>";
+        $content .= "<td>{$player->name_first}</td>";
+        $content .= "<td>$upperPos</td>";
+        $content .= "<td>{$player->date_birth}</td>";
+        $content .= "<td>$upperSize</td>";
+        $content .= "<td>{$player->city}</td>";
+        $content .= "<td>{$player->state}</td>";
+        $content .= "<td>$phone_day</td>";
+        $content .= "<td>$phone_eve</td>";
+        $content .= "<td>$email</td>";
+        
+        // Action Column: Edit Button (Links to the modernized Edit Player form)
+        // We pass 'action=edit_player' and 'player_id' via POST using a small form or GET link
+        // Using GET for simplicity in tables is cleaner: edit-player.php?player_id=123&action=edit_player
+        // However, our edit-player.php expects POST. 
+        // We will use a small inline form button.
+        $editUrl = "/ness/wp-content/themes/ness/player/edit-player.php";
+        $content .= "<td>
+            <form action='$editUrl' method='POST' style='margin:0;'>
+                <input type='hidden' name='action' value='edit_player'>
+                <input type='hidden' name='player_id' value='$id'>
+                <button type='submit' class='ness-btn' style='padding:4px 10px; font-size:0.8rem;'>Edit</button>
+            </form>
+        </td>";
+        
+        $content .= "</tr>";
+    }
+
+    $content .= "</tbody></table>";
+    $content .= "</div>"; // Close Container
+
+    // JS Init
+    $content .= "
+    <script>
+    $(document).ready(function() {
+        if (!$.fn.DataTable.isDataTable('#playerAdminTable')) {
+            $('#playerAdminTable').DataTable({
+                responsive: true,
+                pageLength: 25,
+                language: { search: '', searchPlaceholder: 'Search Players...' }
+            });
+        }
     });
-}
-function editRow(row) {
-	var first = true;
-	var pid = row.attr('id');
-    jQuery('td',row).each(function() {
-    	var thisCell = jQuery(this);
-    	var inputVal = thisCell.html() == 'not available'? '' : thisCell.html();
-    	if (first){
-    		// the first cell is the player id cell, not editable, so it gets the buttons...
-    		first = false;
-    		var buttons = '<input type=\"submit\" name=\"action\" value=\"Save\" />' 
-    					+ '<input type=\"button\" value=\"Quit\" onclick=\"quitRow()\" />'";
+    </script>";
 
-	if (isAdministrator()){
-		$content .= "
-    					+ '<input type=\"submit\" name=\"action\" value=\"X\" />'";
-	}
- 		
-	$content .= "
-	   					+ '<input name=\"pid\" type=\"hidden\" value=\"' + inputVal + '\"/>';
-    		thisCell.html(buttons);
-    	} else {
-    		if (thisCell.attr('name')){
-	  			thisCell.html('<input name=\"' + thisCell.attr('name') + '\" type=\"text\" value=\"' + inputVal + '\" />');
-	  		}
-	  	}
-    });
+    return $content;
 }
-</script>";
-	
-	if(current_user_can('edit_posts')){
-		$filter.="Season: <select onChange='chngPage(this);'><option value='#'></option>";
-		$query = "SELECT distinct(season) as season FROM {$wpdb->prefix}teams order by season desc";
-		$seasons = $wpdb->get_results($query);
-		
-		foreach ($seasons as $season) {
-			$filter.="<option value='player-data-dump?season=" . $season->season . "'>" . $season->season . "</option>";
-		}
-	    $filter.="</select><br/>";
-		
-		
-		$toprow = "<table style='padding:0;'><tr><td align='left'><input type='button' value='New Player' onclick='newRow()' /></td>
-			<td align='center' width='20%' style='color:#669;' >(Player Count = $count)</td></tr></table>";
-	} else {
-		$toprow = "<table style='padding:0;'><tr><td align='center' width='20%' style='color:#669;' >(Player Count = $count)</td></tr></table>";
-	}
-	return "<div id='teamdiv' align='center'>" . $filter . $toprow . $content . "</div>";
- } else {
-	$content .= "<h1>You are not authorized to view this page!</h1>";
-	return $content;
- }
-}
- 
 ?>

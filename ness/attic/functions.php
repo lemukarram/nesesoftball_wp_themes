@@ -297,13 +297,15 @@ function get_team_season($id) {
  * @param int $id of the team.
  * @return string the team division.
  */
-function get_division($id) {
-    global $wpdb;
-    $where = $wpdb->prepare('WHERE team_id = %s', $id);
-    $div = $wpdb->get_var("SELECT division FROM {$wpdb->prefix}teams $where");
-    return $div;
-}
 
+if (!function_exists('get_division')) {
+    function get_division($id) {
+        global $wpdb;
+        $where = $wpdb->prepare('WHERE team_id = %s', $id);
+        $div = $wpdb->get_var("SELECT division FROM {$wpdb->prefix}teams $where");
+        return $div;
+    }
+}
 /**
  * Number of registrations for a season.
  *
@@ -729,22 +731,22 @@ function get_dropdown_seasons($args, $selected) {
 
     return $output;
 }
-
-function parse_season($season) {
-    $display = "ERROR";
-    if ($season && strlen($season) == 5 && intval(substr($season, 0, 4)) > 2000) {
-        $s_f = substr($season, 4, 1);
-        $display = substr($season, 0, 4);
-        if ($s_f == 'S')
-            $display .= " Summer";
-        elseif ($s_f == 'F')
-            $display .= " Fall";
-        else
-            $display = "ERROR";
+if (!function_exists('get_games_back')) {
+    function get_games_back($season) {
+        $display = "ERROR";
+        if ($season && strlen($season) == 5 && intval(substr($season, 0, 4)) > 2000) {
+            $s_f = substr($season, 4, 1);
+            $display = substr($season, 0, 4);
+            if ($s_f == 'S')
+                $display .= " Summer";
+            elseif ($s_f == 'F')
+                $display .= " Fall";
+            else
+                $display = "ERROR";
+        }
+        return $display;
     }
-    return $display;
 }
-
 /**
  * Display or retrieve the HTML dropdown list of teams.
  *
@@ -995,11 +997,12 @@ function get_won_loss($team, $divonly = false) {
     }
     return $won_loss;
 }
-
-function is_intradiv_game($game) {
-    $home_div = get_division($game->home_id);
-    $visitor_div = get_division($game->visitor_id);
-    return $home_div == $visitor_div;
+if (!function_exists('is_intradiv_game')) {
+    function is_intradiv_game($game) {
+        $home_div = get_division($game->home_id);
+        $visitor_div = get_division($game->visitor_id);
+        return $home_div == $visitor_div;
+    }
 }
 
 function get_games_back($leader, $trailer) {
@@ -1300,48 +1303,53 @@ function prev_summer_season($season) {
     }
 }
 
-function get_won_loss_fmsl($team, $divonly = false) {
-    $games = get_team_games_fmsl($team);
-    $won_loss = array('won' => 0, 'loss' => 0, 'tie' => 0, 'ra' => 0, 'rs' => 0);
-    foreach ($games as $k => $i) {
-        if (($i->home_score + $i->visitor_score) == 0) {
-            continue;
-        }
+if (!function_exists('get_won_loss_fmsl')) {
+    function get_won_loss_fmsl($team, $divonly = false) {
+        $games = get_team_games_fmsl($team);
+        $won_loss = array('won' => 0, 'loss' => 0, 'tie' => 0, 'ra' => 0, 'rs' => 0);
+        foreach ($games as $k => $i) {
+            if (($i->home_score + $i->visitor_score) == 0) {
+                continue;
+            }
 
-        if ($divonly && !is_intradiv_game($i)) {
-            continue;
-        }
+            if ($divonly && !is_intradiv_game($i)) {
+                continue;
+            }
 
-        $home_winner = $i->home_score > $i->visitor_score;
-        $vis_winner = $i->visitor_score > $i->home_score;
-        if (($team == $i->home_id) && $home_winner) {
-            $won_loss['won'] ++;
-        } elseif (($team == $i->visitor_id) && $vis_winner) {
-            $won_loss['won'] ++;
-        } elseif ($i->visitor_score == $i->home_score) {
-            $won_loss['tie'] ++;
-        } else {
-            $won_loss['loss'] ++;
-        }
+            $home_winner = $i->home_score > $i->visitor_score;
+            $vis_winner = $i->visitor_score > $i->home_score;
+            if (($team == $i->home_id) && $home_winner) {
+                $won_loss['won'] ++;
+            } elseif (($team == $i->visitor_id) && $vis_winner) {
+                $won_loss['won'] ++;
+            } elseif ($i->visitor_score == $i->home_score) {
+                $won_loss['tie'] ++;
+            } else {
+                $won_loss['loss'] ++;
+            }
 
-        if ($team == $i->home_id) {
-            $won_loss['rs'] += $i->home_score;
-            $won_loss['ra'] += $i->visitor_score;
-        } elseif ($team == $i->visitor_id) {
-            $won_loss['ra'] += $i->home_score;
-            $won_loss['rs'] += $i->visitor_score;
+            if ($team == $i->home_id) {
+                $won_loss['rs'] += $i->home_score;
+                $won_loss['ra'] += $i->visitor_score;
+            } elseif ($team == $i->visitor_id) {
+                $won_loss['ra'] += $i->home_score;
+                $won_loss['rs'] += $i->visitor_score;
+            }
         }
+        return $won_loss;
     }
-    return $won_loss;
 }
 
+if (!function_exists('get_team_games_fmsl')) {
 function get_team_games_fmsl($team) {
     global $wpdb;
     $where = $wpdb->prepare('WHERE home_id = %s OR visitor_id = %s', array($team, $team));
     $results = $wpdb->get_results("SELECT * FROM {$wpdb->prefix}fmsl_games $where ORDER BY date_time,field_num");
     return $results;
 }
+}
 
+if (!function_exists('get_win_percent_fmsl')) {
 function get_games_back_fmsl($leader, $trailer) {
     $leaderwl = get_won_loss_fmsl($leader);
     $trailerwl = get_won_loss_fmsl($trailer);
@@ -1349,13 +1357,16 @@ function get_games_back_fmsl($leader, $trailer) {
     $gb = $gb == 0 ? '-' : $gb;
     return $gb;
 }
+}
 
+if (!function_exists('get_win_percent_fmsl')) {
 function get_win_percent_fmsl($team, $divonly = false) {
     $wl = get_won_loss_fmsl($team, $divonly);
     $wins = $wl['won'] + ($wl['tie'] / 2);
     $losses = $wl['loss'] + ($wl['tie'] / 2);
     $winage = ($wins + $losses) > 0 ? $wins / ($wins + $losses) : 0.0;
     return $winage;
+}
 }
 
 ?>

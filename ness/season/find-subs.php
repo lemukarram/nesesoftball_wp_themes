@@ -6,6 +6,7 @@
  * 2. Responsive Flexbox Search Form
  * 3. Mobile Card View for Results
  * 4. Theme Color #588157
+ * 5. FIX: SQL Error on empty dates
  */
 
 // --- 1. Robust WordPress Bootstrap ---
@@ -23,190 +24,14 @@ require_once($common_dir . 'generic-functions.php');
 require_once($common_dir . 'db-functions.php');
 require_once(dirname(__FILE__) . '/common.php');
 
+// Load Asset Helper
+$assets_func = $common_dir . 'assets.php';
+if(file_exists($assets_func)) require_once($assets_func);
+
 // Define constants
 define("POOL", "(pool)");
 
-// --- CSS & JS Injection ---
-?>
-<!-- DataTables CSS -->
-<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
-<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/responsive/2.4.1/css/responsive.dataTables.min.css">
-
-<style>
-    :root {
-        --theme-color: #588157;
-        --theme-hover: #3a5a3a;
-        --light-bg: #f9f9f9;
-    }
-
-    /* General Container */
-    .ness-container {
-        padding: 20px;
-        background: #fff;
-        max-width: 100%;
-        margin: 0 auto;
-    }
-    
-    /* Buttons */
-    .ness-btn {
-        background-color: var(--theme-color) !important;
-        color: white !important;
-        border: none;
-        padding: 10px 20px;
-        border-radius: 4px;
-        cursor: pointer;
-        font-weight: bold;
-        transition: background 0.3s;
-        text-transform: uppercase;
-        font-size: 0.9rem;
-    }
-    .ness-btn:hover {
-        background-color: var(--theme-hover) !important;
-    }
-
-    /* Flexbox Search Form */
-    .filter-form {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: flex-end; /* Align to bottom so button lines up with inputs */
-        gap: 15px;
-        background: var(--light-bg);
-        padding: 20px;
-        border-radius: 8px;
-        margin-bottom: 25px;
-        border-left: 5px solid var(--theme-color);
-        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-    }
-    
-    .filter-item {
-        display: flex;
-        flex-direction: column;
-    }
-    
-    .filter-item label {
-        font-weight: bold;
-        margin-bottom: 5px;
-        color: #333;
-    }
-    
-    .filter-form select {
-        padding: 8px 12px;
-        border: 1px solid #ccc;
-        border-radius: 4px;
-        min-width: 150px;
-        height: 40px; /* Consistent height */
-    }
-
-    /* DataTables Customization */
-    table.dataTable thead th {
-        background-color: var(--theme-color) !important;
-        color: white !important;
-        padding: 12px;
-    }
-    
-    /* Image Hover Effect */
-    td img { 
-        height: 40px; 
-        border-radius: 4px;
-        transition: transform 0.2s, height 0.2s;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        cursor: zoom-in;
-    }
-    td img:hover { 
-        height: 150px; 
-        position: absolute; 
-        z-index: 99;
-        transform: scale(1.1);
-    }
-
-    /* Mobile Card View */
-    @media screen and (max-width: 768px) {
-        .filter-form {
-            flex-direction: column;
-            align-items: stretch;
-        }
-        
-        .ness-btn { width: 100%; margin-top: 10px; }
-        
-        table.dataTable thead { display: none; }
-        
-        table.dataTable tbody tr {
-            display: block;
-            margin-bottom: 15px;
-            border: 1px solid #ddd;
-            border-top: 4px solid var(--theme-color) !important;
-            border-radius: 8px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-            background: #fff;
-            padding: 15px;
-            position: relative;
-        }
-        
-        table.dataTable tbody td {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #eee;
-            padding: 8px 0;
-            text-align: right;
-        }
-        
-        table.dataTable tbody td:last-child { border-bottom: none; }
-
-        /* Label injection */
-        table.dataTable tbody td:before {
-            content: attr(data-label);
-            font-weight: bold;
-            color: #555;
-            text-align: left;
-            margin-right: 15px;
-            text-transform: uppercase;
-            font-size: 0.85rem;
-        }
-        
-        /* Specific adjustments for Checkbox and Image rows on mobile */
-        table.dataTable tbody td[data-label="Select"] {
-            justify-content: center;
-            background: #f0f8f0;
-            margin: -15px -15px 10px -15px;
-            padding: 10px;
-            border-bottom: 1px solid #ddd;
-            border-radius: 8px 8px 0 0;
-        }
-        table.dataTable tbody td[data-label="Select"]:before { display: none; }
-        
-        /* Make checkbox huge on mobile for easy tapping */
-        input[type="checkbox"] {
-            transform: scale(1.5);
-            margin: 5px;
-        }
-    }
-</style>
-
-<!-- Scripts -->
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script type="text/javascript" src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
-<script type="text/javascript" src="https://cdn.datatables.net/responsive/2.4.1/js/dataTables.responsive.min.js"></script>
-
-<script>
-$(document).ready(function() {
-    $('#subsTable').DataTable({
-        responsive: true,
-        paging: false,
-        searching: false,
-        info: false,
-        ordering: true,
-        columnDefs: [
-            { orderable: false, targets: 0 }, // Disable sorting on checkbox column
-            { orderable: false, targets: 3 }  // Disable sorting on image column
-        ]
-    });
-});
-</script>
-
-<?php
-
-// --- Logic Functions (Preserved) ---
+// --- Logic Functions ---
 
 function createDateOptions($selectedDate) {
     global $wpdb;
@@ -246,12 +71,6 @@ function createDraftRoundOptions($selectedRound) {
     return $options;
 }
 
-// ... [Keep helper functions addUniqueTeams, findCandidateTeams, doubleHeader logic, etc. exactly as they were] ...
-// To save space and ensure stability, I'm hiding the complex logic helpers that don't effect UI.
-// Assume logic functions: addUniqueTeams, findCandidateTeams, doubleHeaderTeamFound, findDoubleHeaderConflict, 
-// buildQuery, getTeamId, findCandidatePlayers, getGameTime, getFieldNum, compareTimeAndField, generateCandidates...
-// are included here unchanged. I will paste the critical ones for finding subs below.
-
 function addUniqueTeams($teamId, &$teams, $time, $field) {
     if (array_search($teamId, array_column($teams, 'team_id'), TRUE) === FALSE) {
         $teams[] = array("team_id"=>$teamId, "game_time"=>$time, "field_num"=>$field);
@@ -259,6 +78,11 @@ function addUniqueTeams($teamId, &$teams, $time, $field) {
 }
 
 function findCandidateTeams($season, $gameDate, $gameTime) {
+    // FIX: Guard clause to prevent SQL error on empty date
+    if (empty($gameDate) || empty($gameTime)) {
+        return array();
+    }
+
     global $wpdb;
     $select = "SELECT visitor_id, home_id, field_num, TIME_FORMAT(date_time, '%l:%i') game_time FROM ness_games";
     $where = "WHERE season='$season' AND DATE(date_time) = '$gameDate' AND TIME_FORMAT(date_time, '%l:%i') != '$gameTime'";
@@ -299,6 +123,11 @@ function doubleHeaderTeamFound($candidateId, &$doubleHeaderId, $targetGameTime, 
 }
 
 function findDoubleHeaderConflict($season, $targetGameDate, $targetGameTime) {
+    // FIX: Guard clause to prevent SQL error on empty date
+    if (empty($targetGameDate)) {
+        return NULL;
+    }
+
     $doubleHeaderId = NULL;
     global $wpdb;
     $sql = "SELECT home_id, visitor_id, TIME_FORMAT(date_time, '%l:%i') game_time FROM ness_games WHERE season='$season' AND DATE(date_time) = '$targetGameDate'";
@@ -399,6 +228,11 @@ function logUsage($season, $gameDate, $gameTime, $draftRound) {
 }
 
 function findSubs($season, $gameDate, $gameTime, $draftRound) {
+    // FIX: Don't attempt to find subs if params are missing
+    if(empty($gameDate) || empty($gameTime) || empty($draftRound)) {
+        return NULL;
+    }
+
     logUsage($season, $gameDate, $gameTime, $draftRound); 
     
     $candidateTeams = findCandidateTeams($season, $gameDate, $gameTime);
@@ -450,7 +284,7 @@ $gameDate = NULL;
 $gameTime = NULL;
 $draftRound = NULL;
 
-$advisoryMessage = "<div class='alert alert-info'>Specify <strong>when</strong> you need the sub and <strong>what round</strong> player you need:</div>";
+$advisoryMessage = "<div class='advisory-box advisory-info'>Specify <strong>when</strong> you need the sub and <strong>what round</strong> player you need:</div>";
 $userAllowed = false;
 
 if (is_user_logged_in()) {
@@ -462,21 +296,24 @@ if (is_user_logged_in()) {
             if (isset($_REQUEST['game_time'])) $gameTime = $_REQUEST['game_time'];
             if (isset($_REQUEST['draft_round'])) $draftRound = $_REQUEST['draft_round'];
             
-            $subs = findSubs($season, $gameDate, $gameTime, $draftRound);                
-            if ($subs == NULL) {
-                $advisoryMessage = "<div style='color:red; font-weight:bold; padding:10px; border:1px solid red; background:#fff0f0;'>No players found that met the search criteria.</div>";
+            // Only search if all fields are set to prevent "Incorrect DATE value" error
+            if ($gameDate && $gameTime && $draftRound) {
+                $subs = findSubs($season, $gameDate, $gameTime, $draftRound);                
+                if ($subs == NULL) {
+                    $advisoryMessage = "<div class='advisory-box advisory-error'>No players found that met the search criteria.</div>";
+                }
             }
         }
     } else {
-        $advisoryMessage = "You do not have privileges to use this page.";
+        $advisoryMessage = "<div class='advisory-box advisory-error'>You do not have privileges to use this page.</div>";
     }
 } else {
-    $advisoryMessage = "You must <a href=\"" . wp_login_url(get_permalink()) . "\">log in</a> to use this page.";
+    $advisoryMessage = "<div class='advisory-box advisory-error'>You must <a href=\"" . wp_login_url(get_permalink()) . "\">log in</a> to use this page.</div>";
 }
 
 $dateOptions = createDateOptions($gameDate);
 if (empty($dateOptions)) {
-    $advisoryMessage = "There are no games on the schedule.";
+    $advisoryMessage = "<div class='advisory-box advisory-warning'>There are no games on the schedule.</div>";
 } else {
     $timeOptions = createTimeOptions($gameTime);
     $roundOptions = createDraftRoundOptions($draftRound);
@@ -487,33 +324,44 @@ if (empty($dateOptions)) {
 <html>
 <head>
 <title>Find Replacement Player</title> 
+<!-- Use Assets Helper -->
+<?php if(function_exists('load_ness_assets')) load_ness_assets(); ?>
 </head>
 <body>
 
-<?php get_header(); ?>
+<?php get_header(); 
+
+add_filter( 'document_title_parts', function( $title ) {
+    if ( is_page_template( 'find-subs.php' ) ) {
+        $title['title'] = 'Find Replacement Player';
+    }
+    return $title;
+});
+
+?>
 
 <div class="ness-container">
   
     <h3 style="color:var(--theme-color);">Find Substitute Player</h3>
-    <p><?php echo $advisoryMessage ?></p>
+    <?php echo $advisoryMessage ?>
 
     <!-- Flexbox Search Form -->
     <form action="find-subs.php" class="filter-form">
-        <div class="filter-item">
+        <div class="form-group">
             <label>Date</label>
             <select name="game_date"><?php echo ($dateOptions);?></select>
         </div>
-        <div class="filter-item">
+        <div class="form-group">
             <label>Time</label>
             <select name="game_time"><?php echo($timeOptions);?></select>
         </div>
-        <div class="filter-item">
+        <div class="form-group">
             <label>Round</label>
             <select name="draft_round"><?php echo($roundOptions);?></select>
         </div>
         
         <?php if ($userAllowed) { ?>
-        <div class="filter-item">
+        <div style="flex:0;">
              <input class="ness-btn" type="submit" value="Find Candidates">
         </div>
         <?php } ?>
@@ -531,6 +379,22 @@ if (empty($dateOptions)) {
     <?php } ?>
     
 </div>
+
+<script>
+$(document).ready(function() {
+    $('#subsTable').DataTable({
+        responsive: true,
+        paging: false,
+        searching: false,
+        info: false,
+        ordering: true,
+        columnDefs: [
+            { orderable: false, targets: 0 }, // Disable sorting on checkbox column
+            { orderable: false, targets: 3 }  // Disable sorting on image column
+        ]
+    });
+});
+</script>
 
 <?php get_footer(); ?>
 </body>

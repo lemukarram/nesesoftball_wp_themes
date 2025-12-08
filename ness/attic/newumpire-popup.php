@@ -1,148 +1,285 @@
 <?php 
-/* Don't remove these lines. */
+/**
+ * Modernized Umpire Popup
+ * Features:
+ * 1. Robust WP Bootstrap
+ * 2. Centralized Assets
+ * 3. Responsive Form Layout
+ * 4. Theme Color #588157
+ */
 
 define('WP_USE_THEMES', true);
-require_once( dirname(__FILE__) . '/../../../wp-load.php' );
 
-if ( isset($_GET['season']) ) {
-	$season = $_GET['season'];
-} else {
-	$season = get_latest_season();
+// --- 1. Robust WordPress Bootstrap ---
+// Check typical locations
+$possible_paths = array(
+    $_SERVER['DOCUMENT_ROOT'] . '/wp-load.php',
+    dirname(__FILE__) . '/../../../wp-load.php',
+    dirname(__FILE__) . '/../../../../wp-load.php'
+);
+
+$loaded = false;
+foreach ($possible_paths as $path) {
+    if (file_exists($path)) {
+        require_once($path);
+        $loaded = true;
+        break;
+    }
 }
-?>
 
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
+if (!$loaded) {
+    die("Error: Could not find wp-load.php");
+}
+
+// --- 2. Dependencies ---
+$common_dir = dirname(__FILE__) . "/"; // Current dir is common
+require_once($common_dir . 'generic-functions.php');
+if(file_exists($common_dir . 'assets.php')) require_once($common_dir . 'assets.php');
+
+// --- Logic ---
+$season = isset($_GET['season']) ? $_GET['season'] : get_latest_season();
+
+// Fetch Umpire List for auto-fill
+// Assuming get_ump_info_list exists in generic-functions or included files
+$umparray = (function_exists('get_ump_info_list')) ? get_ump_info_list($season) : array();
+
+?>
+<!DOCTYPE html>
+<html>
 <head>
-     <title><?php echo get_settings('blogname'); ?></title>
-	<meta http-equiv="Content-Type" content="<?php bloginfo('html_type'); ?>; charset=<?php echo get_settings('blog_charset'); ?>" />
-	<link rel="stylesheet" href="/ness/wp-content/themes/ness/umpcard.css" type="text/css" media="screen" />
+    <title><?php echo get_bloginfo('name'); ?> - Umpire Info</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Load Shared Assets -->
+    <?php if(function_exists('load_ness_assets')) load_ness_assets(); ?>
+
+    <style>
+        /* Local Overrides for Popup Context */
+        body { background-color: #f5f5f5; padding: 20px; }
+        .ness-container { max-width: 600px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); border-radius: 8px; }
+        
+        .hidden-data { display: none; }
+        
+        .form-section-title {
+            margin-top: 20px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+            font-weight: bold;
+            color: var(--theme-color);
+        }
+        
+        .instruct { font-size: 0.8rem; color: #888; font-weight: normal; margin-left: 5px; }
+        
+        /* Grid tweaks */
+        .form-row { display: flex; gap: 15px; margin-bottom: 15px; }
+        .form-group { flex: 1; display: flex; flex-direction: column; }
+        .form-group label { font-weight: 600; margin-bottom: 5px; font-size: 0.9rem; }
+        .form-group.small { flex: 0 0 80px; }
+        
+        input[type="text"] { width: 100%; }
+        
+        /* Experience Checkboxes style */
+        .exp-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            background: #fafafa;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #eee;
+        }
+        .exp-item { display: flex; align-items: center; gap: 5px; }
+        .exp-item input { width: 50px; text-align: center; }
+        .exp-item label { margin: 0; font-weight: normal; }
+
+        @media (max-width: 600px) {
+            .form-row { flex-direction: column; gap: 10px; }
+            body { padding: 10px; }
+        }
+    </style>
 </head>
-<body id="umppopup">
-<form method="post" id="umpform" action="javascript:onsubmit()" enctype="application/x-www-form-urlencoded">
+<body>
 
-<?php 
-	$umparray = get_ump_info_list($season);
-	foreach ($umparray as $k){
-		$unum = $k['number_pref'];
-		$unamf = $k['name_first'];
-		$unaml = $k['name_last'];
-		$udob = $k['dob'];
-		$ucity = $k['city']; 
-		$ust = $k['state']; 
-		$uph = $k['phone_eve']; 
-		$uasa = $k['exp_asa']; 
-		$unss = $k['exp_nss']; 
-		$unhcs = $k['exp_nhcs']; 
-		$usssa = $k['exp_usssa'];
-		
-?>
-		<input type="hidden" name="uinfo_f<?php echo $unum?>" value="<?php echo $unamf?>" />
-		<input type="hidden" name="uinfo_l<?php echo $unum?>" value="<?php echo $unaml?>" />
+<div class="ness-container">
+    <h3 style="text-align:center; color:var(--theme-color); margin-top:0;">Umpire Information</h3>
 
-		<input type="hidden" name="uinfo_db<?php echo $unum?>" value="<?php echo $udob?>" />
-		<input type="hidden" name="uinfo_ct<?php echo $unum?>" value="<?php echo $ucity?>" />
-		<input type="hidden" name="uinfo_st<?php echo $unum?>" value="<?php echo $ust?>" />
-		<input type="hidden" name="uinfo_ph<?php echo $unum?>" value="<?php echo $uph?>" />
+    <form method="post" id="umpform" action="javascript:onsubmit()">
+        
+        <!-- Hidden Data Store for Auto-fill -->
+        <div class="hidden-data">
+            <?php foreach ($umparray as $k) { 
+                $unum = $k['number_pref']; 
+            ?>
+            <input type="hidden" id="uinfo_f<?php echo $unum?>" value="<?php echo $k['name_first']?>" />
+            <input type="hidden" id="uinfo_l<?php echo $unum?>" value="<?php echo $k['name_last']?>" />
+            <input type="hidden" id="uinfo_db<?php echo $unum?>" value="<?php echo $k['dob']?>" />
+            <input type="hidden" id="uinfo_ct<?php echo $unum?>" value="<?php echo $k['city']?>" />
+            <input type="hidden" id="uinfo_st<?php echo $unum?>" value="<?php echo $k['state']?>" />
+            <input type="hidden" id="uinfo_ph<?php echo $unum?>" value="<?php echo $k['phone_eve']?>" />
+            <input type="hidden" id="uinfo_as<?php echo $unum?>" value="<?php echo $k['exp_asa']?>" />
+            <input type="hidden" id="uinfo_ns<?php echo $unum?>" value="<?php echo $k['exp_nss']?>" />
+            <input type="hidden" id="uinfo_nh<?php echo $unum?>" value="<?php echo $k['exp_nhcs']?>" />
+            <input type="hidden" id="uinfo_us<?php echo $unum?>" value="<?php echo $k['exp_usssa']?>" />
+            <?php } ?>
+        </div>
 
-		<input type="hidden" name="uinfo_as<?php echo $unum?>" value="<?php echo $uasa?>" />
-		<input type="hidden" name="uinfo_ns<?php echo $unum?>" value="<?php echo $unss?>" />
-		<input type="hidden" name="uinfo_nh<?php echo $unum?>" value="<?php echo $unhcs?>" />
-		<input type="hidden" name="uinfo_us<?php echo $unum?>" value="<?php echo $usssa?>" />
-<?php 
-	}
-?>
+        <!-- Form Fields -->
+        <div class="form-row">
+            <div class="form-group small">
+                <label for="umpseason">Season</label>
+                <input name="umpseason" id="umpseason" type="text" value="<?php echo $season ?>" onchange="clearNames()"/>
+            </div>
+            <div class="form-group small">
+                <label for="umpid">Umpire #</label>
+                <input name="umpid" id="umpid" type="text" onchange="setinfo(this.value)" placeholder="ID" />
+            </div>
+            <div class="form-group">
+                <label for="umpphone">Phone <span class="instruct">(xxxxxxxxxx)</span></label>
+                <input name="umpphone" id="umpphone" type="text" />
+            </div>
+        </div>
 
+        <div class="form-row">
+            <div class="form-group">
+                <label for="umpfname">First Name</label>
+                <input name="umpfname" id="umpfname" type="text" />
+            </div>
+            <div class="form-group">
+                <label for="umplname">Last Name</label>
+                <input name="umplname" id="umplname" type="text" />
+            </div>
+        </div>
 
-<div id="umpratingcard">
-	<h2 align="center">Umpire Information</h2>
-	<table id="umpinfo">
-	<tr><td><label for="umpseason">Season:</label></td><td><input name="umpseason" type="text" size="2" value="<?php echo $season ?>"  onchange="clearNames()"/></td><td colspan="2" /></tr>
-	<tr><td><label for="umpid">Umpire No.</label></td><td><input name="umpid" type="text" size="2" onchange="setinfo(this.value)"/></td>
-		<td><label for="umpphone">Phone:</label></td><td><input name="umpphone" type="text" size="15" /> <span class="instruct">(xxxxxxxxxx)</span></td></tr>
-	<tr><td><label for="umpfname">First Name:</label></td><td colspan="2" ><input name="umpfname" type="text" size="25" /></td></tr>
-	<tr><td><label for="umplname">Last Name:</label></td><td colspan="2" ><input name="umplname" type="text" size="25" /></td></tr>
-	<tr><td><label for="umpcity">Home Town:</label></td><td><input name="umpcity" type="text" size="20" /></td>
-		<td><label for="umpstate">ST:</label></td><td><input name="umpstate" type="text" size="2" /></td></tr>
-	<tr><td><label for="umpdob">DOB:</label></td><td colspan="2" ><input name="umpdob" type="text" size="25" /> <span class="instruct">(YYYY-MM-DD)</span></td></tr>
-	<tr><td><label>Experience:</label></td><td colspan="3" >&nbsp;
-		<label for="umpasa">ASA: </label><input name="umpasa" type="text" size="2" />&nbsp;
-		<label for="umpnss">NSS: </label><input name="umpnss" type="text" size="2" />&nbsp;
-		<label for="umpnhcs">NHCS: </label><input name="umpnhcs" type="text" size="2" />&nbsp;
-		<label for="umpusssa">USSSA: </label><input name="umpusssa" type="text" size="2" />
-	</td></tr>
-	</table>
-	<div align="center">
-		<table><tr>
-			<td><input type="submit" value="Enter"/>&nbsp;</td>
-			<td>&nbsp;<input type="button" onclick="window.close()" value="Cancel"/></td>
-		</tr></table>
-	</div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="umpcity">Home Town</label>
+                <input name="umpcity" id="umpcity" type="text" />
+            </div>
+            <div class="form-group small">
+                <label for="umpstate">State</label>
+                <input name="umpstate" id="umpstate" type="text" maxlength="2" />
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="umpdob">Date of Birth <span class="instruct">(YYYY-MM-DD)</span></label>
+                <input name="umpdob" id="umpdob" type="text" />
+            </div>
+        </div>
+
+        <div class="form-section-title">Experience Years</div>
+        <div class="exp-group">
+            <div class="exp-item">
+                <label for="umpasa">ASA:</label>
+                <input name="umpasa" id="umpasa" type="text" />
+            </div>
+            <div class="exp-item">
+                <label for="umpnss">NSS:</label>
+                <input name="umpnss" id="umpnss" type="text" />
+            </div>
+            <div class="exp-item">
+                <label for="umpnhcs">NHCS:</label>
+                <input name="umpnhcs" id="umpnhcs" type="text" />
+            </div>
+            <div class="exp-item">
+                <label for="umpusssa">USSSA:</label>
+                <input name="umpusssa" id="umpusssa" type="text" />
+            </div>
+        </div>
+
+        <div style="margin-top:25px; display:flex; gap:10px; justify-content:center;">
+            <input type="submit" class="ness-btn" value="Enter / Save"/>
+            <input type="button" class="ness-btn ness-btn-secondary" onclick="closeWindow()" value="Cancel"/>
+        </div>
+
+    </form>
 </div>
 
-</form>
-<script type="text/javascript">function onsubmit(){
-	var formobj = document.forms["umpform"];
-	var inputsjson = "{\"id\":"+formobj.elements["umpid"].value+
-	 ",\"season\":\""+formobj.elements["umpseason"].value+
-	 "\",\"phone\":\""+formobj.elements["umpphone"].value+
-	 "\",\"fname\":\""+formobj.elements["umpfname"].value+
-	 "\",\"lname\":\""+formobj.elements["umplname"].value+
-	 "\",\"city\":\""+formobj.elements["umpcity"].value+
-	 "\",\"st\":\""+formobj.elements["umpstate"].value+
-	 "\",\"asa\":\""+formobj.elements["umpasa"].value+
-	 "\",\"nss\":\""+formobj.elements["umpnss"].value+
-	 "\",\"nhcs\":\""+formobj.elements["umpnhcs"].value+
-	 "\",\"usssa\":\""+formobj.elements["umpusssa"].value+
-	 "\",\"dob\":\""+formobj.elements["umpdob"].value+"\"}";
-	var href = window.opener.location.href;
-	var parts = href.split("?");
-	href = parts[0];
-	href += "?umpinputs='"+inputsjson+"'";
-	window.opener.location.href=href;
-	window.close();}
-	
-	function setinfo(num){ 
-		var formobj = document.forms["umpform"]; 
-		if(formobj["uinfo_f"+num]) {
-			formobj.elements["umpfname"].value=formobj["uinfo_f"+num].value;
-			formobj.elements["umplname"].value=formobj["uinfo_l"+num].value;
+<script type="text/javascript">
+    
+    function closeWindow() {
+        // Handle both popup and iframe scenarios
+        if (window.parent && window.parent.closeNessPopup) {
+            window.parent.closeNessPopup();
+        } else {
+            window.close();
+        }
+    }
 
-			formobj.elements["umpdob"].value=formobj["uinfo_db"+num].value;
-			formobj.elements["umpcity"].value=formobj["uinfo_ct"+num].value;
-			formobj.elements["umpstate"].value=formobj["uinfo_st"+num].value;
-			formobj.elements["umpphone"].value=formobj["uinfo_ph"+num].value;
-			
-			formobj.elements["umpasa"].value=formobj["uinfo_as"+num].value;
-			formobj.elements["umpnss"].value=formobj["uinfo_ns"+num].value;
-			formobj.elements["umpnhcs"].value=formobj["uinfo_nh"+num].value;
-			formobj.elements["umpusssa"].value=formobj["uinfo_us"+num].value;
-		} else {
-			formobj.elements["umpfname"].value=""; 
-			formobj.elements["umplname"].value=""; 
+    function onsubmit(){
+        var formobj = document.getElementById("umpform");
+        
+        // Build JSON object safely
+        var data = {
+            id: formobj.elements["umpid"].value,
+            season: formobj.elements["umpseason"].value,
+            phone: formobj.elements["umpphone"].value,
+            fname: formobj.elements["umpfname"].value,
+            lname: formobj.elements["umplname"].value,
+            city: formobj.elements["umpcity"].value,
+            st: formobj.elements["umpstate"].value,
+            asa: formobj.elements["umpasa"].value,
+            nss: formobj.elements["umpnss"].value,
+            nhcs: formobj.elements["umpnhcs"].value,
+            usssa: formobj.elements["umpusssa"].value,
+            dob: formobj.elements["umpdob"].value
+        };
+        
+        var inputsjson = JSON.stringify(data);
+        
+        // Determine target window (Opener for popups, Parent for iframes)
+        var targetWindow = window.opener || window.parent;
+        
+        if(targetWindow) {
+            var href = targetWindow.location.href;
+            var parts = href.split("?");
+            var newHref = parts[0] + "?umpinputs=" + encodeURIComponent(inputsjson);
+            targetWindow.location.href = newHref;
+            closeWindow();
+        } else {
+            alert("Error: Cannot find parent window to update.");
+        }
+    }
+    
+    function setinfo(num){ 
+        // Get values from hidden inputs based on ID (num)
+        var fields = ['fname', 'lname', 'dob', 'city', 'state', 'phone', 'asa', 'nss', 'nhcs', 'usssa'];
+        var map = {
+            'fname': 'f', 'lname': 'l', 'dob': 'db', 'city': 'ct', 'state': 'st', 
+            'phone': 'ph', 'asa': 'as', 'nss': 'ns', 'nhcs': 'nh', 'usssa': 'us'
+        };
 
-			formobj.elements["umpdob"].value="";
-			formobj.elements["umpcity"].value="";
-			formobj.elements["umpstate"].value="";
-			formobj.elements["umpphone"].value="";
-			
-			formobj.elements["umpasa"].value="";
-			formobj.elements["umpnss"].value="";
-			formobj.elements["umpnhcs"].value="";
-			formobj.elements["umpusssa"].value="";
-		}
-	}
-	function clearNames(){
-		var formobj = document.forms["umpform"]; 
-		var elems = document.forms["umpform"].elements;
-		for (var i=0;i<elems.length;i++) {
-			if (elems[i].name.indexOf("uinfo_")===0)
-				elems[i].value="";
-		}
-	}
+        // Check if data exists for this ID
+        var checkElem = document.getElementById("uinfo_f" + num);
+        
+        if(checkElem) {
+            // Populate form
+            document.getElementById("umpfname").value = document.getElementById("uinfo_f" + num).value;
+            document.getElementById("umplname").value = document.getElementById("uinfo_l" + num).value;
+            document.getElementById("umpdob").value = document.getElementById("uinfo_db" + num).value;
+            document.getElementById("umpcity").value = document.getElementById("uinfo_ct" + num).value;
+            document.getElementById("umpstate").value = document.getElementById("uinfo_st" + num).value;
+            document.getElementById("umpphone").value = document.getElementById("uinfo_ph" + num).value;
+            document.getElementById("umpasa").value = document.getElementById("uinfo_as" + num).value;
+            document.getElementById("umpnss").value = document.getElementById("uinfo_ns" + num).value;
+            document.getElementById("umpnhcs").value = document.getElementById("uinfo_nh" + num).value;
+            document.getElementById("umpusssa").value = document.getElementById("uinfo_us" + num).value;
+        } else {
+            // Clear form if ID not found (new umpire?)
+            clearNames();
+        }
+    }
+    
+    function clearNames(){
+        var fields = ["umpfname", "umplname", "umpdob", "umpcity", "umpstate", "umpphone", "umpasa", "umpnss", "umpnhcs", "umpusssa"];
+        fields.forEach(function(id) {
+            var el = document.getElementById(id);
+            if(el) el.value = "";
+        });
+    }
 </script>
+
 </body>
 </html>
-<?php 
-
-?>
